@@ -1,0 +1,21 @@
+# Exact verified software environment on Huawei Ascend Atlas A3 (Ascend910_9382)
+# OS: Linux-5.10.0-343.0.0.244.oe2203sp4.aarch64 (aarch64, glibc 2.35)
+# Driver / npu-smi: 26.2.rc1
+# CANN: 9.3.0.P253
+# Python: 3.12.13
+#
+# Core frameworks (installed in Ascend base image):
+# torch==2.10.0+cpu
+# torch-npu==2.10.0.post7
+# triton==3.6.0 (triton-ascend)
+# tilelang-ascend==0.1.4
+# fla-npu (AscendC chunk_gated_delta_rule_fwd)
+#
+# vLLM / vLLM-Ascend verification commits:
+# - NPU runtime verified: vllm 0.1.dev1+g65ada0c40 + vllm-ascend@cd01a021ee
+# - Upstream patch & CPU UTs verified: vllm-ascend@6e0c713 and vllm-ascend@b2a5e62
+# - Paired upstream vllm@c389fd6f requires PyTorch >= 2.11 (torch._opaque_base)
+numpy==1.26.4
+transformers==5.19.0
+pytest==8.4.2
+aiohttp>=3.9

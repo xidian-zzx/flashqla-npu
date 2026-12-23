@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flashqla-npu"
+version = "0.2.0rc2"
+description = "FlashQLA-NPU: Zero-Copy Packed WY-Fused Gated DeltaNet Prefill Backend for Huawei Ascend Atlas A3"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24,<2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.setuptools]
+packages = ["flashqla", "flashqla._kernels"]
+
+[project.urls]
+Homepage = "https://github.com/xidian-zzx/flashqla-npu"
+Repository = "https://github.com/xidian-zzx/flashqla-npu"

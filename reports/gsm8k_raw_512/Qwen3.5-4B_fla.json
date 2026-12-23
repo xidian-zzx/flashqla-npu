@@ -1,0 +1,930 @@
+{
+  "model_name": "Qwen3.5-4B",
+  "backend": "fla",
+  "tp": 2,
+  "dtype": "bfloat16",
+  "dataset": {
+    "name": "openai/grade-school-math (GSM8K test split)",
+    "commit": "3101c7d5072418e28b9008a6636bde82a006892c",
+    "sha256": "3730d312f6e3440559ace48831e51066acaca737f6eabec99bccb9e4b3c39d14",
+    "slice": "0:100",
+    "prompt_template": "Solve the following grade-school math problem step by step. At the very end of your response, write the final numeric answer after '#### ' (for example: #### 42).\n\nProblem: {question}\n\nSolution:"
+  },
+  "sampling": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_tokens": 512,
+    "seed": 42
+  },
+  "load_s": 143.7,
+  "wall_s": 79.398,
+  "total_in_tokens": 10274,
+  "total_out_tokens": 50448,
+  "out_tok_per_s": 635.4,
+  "total_tok_per_s": 764.8,
+  "correct": 58,
+  "total": 100,
+  "accuracy_pct": 58.0,
+  "records": [
+    {
+      "idx": 0,
+      "gold": "18",
+      "pred": "18",
+      "correct": true,
+      "in_tokens": 108,
+      "out_tokens": 512,
+      "output_tail": "mber of eggs sold at the farmers' market is 16 - 3 - 4 = 9 eggs.\nThe price per egg is $2.\nThe total amount she makes is 9 * $2 = $18.\n#### 18\n\nWait, I need to check the logic again.\nJanet's ducks lay "
+    },
+    {
+      "idx": 1,
+      "gold": "3",
+      "pred": "3",
+      "correct": true,
+      "in_tokens": 70,
+      "out_tokens": 512,
+      "output_tail": "on:**\n    *   Write the steps clearly.\n    *   End with `#### 3`.\n\n6.  **Double Check:**\n    *   Blue: 2\n    *   White: 1 (half of 2)\n    *   Total: 3\n    *   Format: #### 3\n\n    Looks correct.\n\n    *"
+    },
+    {
+      "idx": 2,
+      "gold": "70000",
+      "pred": "70000",
+      "correct": true,
+      "in_tokens": 101,
+      "out_tokens": 512,
+      "output_tail": " the house by 150%.\"\nUsually, in these types of riddles, the base is the purchase price.\nPurchase Price: $80,000.\nIncrease: 150% of $80,000 = $120,000.\nNew Value: $200,000.\nTotal Cost: $80,000 + $50,0"
+    },
+    {
+      "idx": 3,
+      "gold": "540",
+      "pred": "180",
+      "correct": false,
+      "in_tokens": 79,
+      "out_tokens": 512,
+      "output_tail": "ing \"Solution:\" looks like it might be part of the input I need to correct or it's a few-shot example?\nNo, it looks like the user provided a problem and a \"Solution\" block that might be incorrect, and"
+    },
+    {
+      "idx": 4,
+      "gold": "20",
+      "pred": "20",
+      "correct": true,
+      "in_tokens": 155,
+      "out_tokens": 512,
+      "output_tail": "The logic holds. The answer is 20.\n\n#### 20\n\nWait, I need to check the logic again.\nTotal feed per chicken = 3 cups.\nTotal chickens = 20.\nTotal feed = 60 cups.\nMorning = 15 cups.\nAfternoon = 25 cups.\n"
+    },
+    {
+      "idx": 5,
+      "gold": "64",
+      "pred": "64",
+      "correct": true,
+      "in_tokens": 98,
+      "out_tokens": 512,
+      "output_tail": "ry second glass costs only 60% of the price.\"\nDoes this mean the 2nd, 4th, 6th... or does it mean the 2nd glass costs 60%, the 3rd costs 60% of the 2nd?\nUsually, in these riddles, \"every second glass\""
+    },
+    {
+      "idx": 6,
+      "gold": "260",
+      "pred": "260",
+      "correct": true,
+      "in_tokens": 84,
+      "out_tokens": 512,
+      "output_tail": "the number of sheep in Toulouse.\nToulouse has twice as many sheep as Charleston.\nCalculation: $80 \\times 2 = 160$.\nSo, Toulouse has 160 sheep.\n\n**Step 4:** Calculate the total number of sheep.\nAdd the"
+    },
+    {
+      "idx": 7,
+      "gold": "160",
+      "pred": "2",
+      "correct": false,
+      "in_tokens": 113,
+      "out_tokens": 512,
+      "output_tail": "ample: #### 42). Problem: ... Solution: ... #### 2\".\n    *   Actually, the prompt *contains* the solution text already. It looks like a few-shot example or a request to reproduce/validate the solution"
+    },
+    {
+      "idx": 8,
+      "gold": "45",
+      "pred": "45",
+      "correct": true,
+      "in_tokens": 148,
+      "out_tokens": 512,
+      "output_tail": "r after '#### '.\n    *   The problem involves John driving away from home, turning around, and driving back home with varying speeds and times.\n\n2.  **Analyze the Problem:**\n    *   **Outbound Trip:**"
+    },
+    {
+      "idx": 9,
+      "gold": "460",
+      "pred": "460",
+      "correct": true,
+      "in_tokens": 104,
+      "out_tokens": 512,
+      "output_tail": "erify or format?\n    *   Re-reading the prompt: \"Solve the following grade-school math problem step by step. At the very end of your response, write the final numeric answer after '#### ' (for example"
+    },
+    {
+      "idx": 10,
+      "gold": "366",
+      "pred": "366",
+      "correct": true,
+      "in_tokens": 104,
+      "out_tokens": 512,
+      "output_tail": "answer.\n        *   Population = 1000.\n        *   Men = 200.\n        *   Women = 200.\n        *   Implied Others = 1000 - 200 - 200 = 600.\n        *   Probability of selecting a man = (Number of Men)"
+    },
+    {
+      "idx": 11,
+      "gold": "694",
+      "pred": "694",
+      "correct": true,
+      "in_tokens": 108,
+      "out_tokens": 512,
+      "output_tail": "ns:**\n    *   Donuts: $3 \\times 68 = 204$\n    *   Cupcakes: $2 \\times 80 = 160$\n    *   Cheesecakes: $6 \\times 55 = 330$\n    *   Total: $204 + 160 + 330$\n    *   $204 + 160 = 364$\n    *   $364 + 330 ="
+    },
+    {
+      "idx": 12,
+      "gold": "13",
+      "pred": "42",
+      "correct": false,
+      "in_tokens": 111,
+      "out_tokens": 512,
+      "output_tail": " * $1.5/lemon = $10.50\n    *   Annual Expense: $3.00\n    *   Annual Net Profit: $10.50 - $3.00 = $7.50\n    *   Goal: Find $n$ (years) where Total Profit $\\ge$ Initial Cost.\n    *   Equation: $7.50 * n"
+    },
+    {
+      "idx": 13,
+      "gold": "18",
+      "pred": "42",
+      "correct": false,
+      "in_tokens": 101,
+      "out_tokens": 512,
+      "output_tail": "- 2$.\n    *   Step 3 (Orange House): Sold half of what was left. Remaining: $\\frac{1}{2} \\times (\\text{what was left})$.\n        *   Wait, let's re-read carefully: \"half of what was left at the orange"
+    },
+    {
+      "idx": 14,
+      "gold": "60",
+      "pred": "42",
+      "correct": false,
+      "in_tokens": 96,
+      "out_tokens": 512,
+      "output_tail": "  *   Hip-hop dance: The rest.\n    *   Goal: Find the percentage of the *entire* class enrolled in hip-hop dance.\n\n3.  **Step-by-Step Calculation:**\n    *   *Step 1: Contemporary Dance.*\n        *   2"
+    },
+    {
+      "idx": 15,
+      "gold": "125",
+      "pred": "125",
+      "correct": true,
+      "in_tokens": 138,
+      "out_tokens": 512,
+      "output_tail": "012 = $96.\n    *   Comparison: $125 > $96.\n    *   Maximum Profit: $125.\n\n4.  **Draft the Response:**\n    *   Follow the structure provided in the prompt's example solution (though I need to ensure it"
+    },
+    {
+      "idx": 16,
+      "gold": "230",
+      "pred": "230",
+      "correct": true,
+      "in_tokens": 97,
+      "out_tokens": 512,
+      "output_tail": "ver, in many math puzzles, \"distance covered\" might be a trick for displacement.\nLet's look at the numbers. 80 and 150.\nHypotenuse = sqrt(80^2 + 150^2) = sqrt(6400 + 22500) = sqrt(28900) = 170.\n170 is"
+    },
+    {
+      "idx": 17,
+      "gold": "57500",
+      "pred": "44000",
+      "correct": false,
+      "in_tokens": 101,
+      "out_tokens": 512,
+      "output_tail": "eaching: $20/hr * 35 hrs/week * 50 weeks = $35,000.\nCoaching: $30/hr * 15 hrs/week * 50 weeks = $22,500.\nTotal: $35,000 + $22,500 = $57,500.\n\nThe previous solution in the thought block had a typo ($45"
+    },
+    {
+      "idx": 18,
+      "gold": "7",
+      "pred": "42",
+      "correct": false,
+      "in_tokens": 72,
+      "out_tokens": 512,
+      "output_tail": "very end of your response, write the final numeric answer after '#### ' (for example: #### 42).\"\n    *   Then it lists \"Problem: ...\" and \"Solution: ...\".\n    *   It seems the user might be testing if"
+    },
+    {
+      "idx": 19,
+      "gold": "6",
+      "pred": "6",
+      "correct": true,
+      "in_tokens": 109,
+      "out_tokens": 336,
+      "output_tail": "emaining time = 3 hours - 2 hours = 1 hour.\n\n5.  **Calculate the required speed for the remaining distance:**\n    *   Speed = Distance / Time\n    *   Required Speed = 6 miles / 1 hour = 6 mph.\n\n#### 6"
+    },
+    {
+      "idx": 20,
+      "gold": "15",
+      "pred": "15",
+      "correct": true,
+      "in_tokens": 107,
+      "out_tokens": 512,
+      "output_tail": "ink.\"\nThis implies the final mixture is the remaining orange drink (9L) + the pineapple drink (15L) = 24L.\nThe calculation holds.\n\nLet's double check the math.\nOrange: 10L total. 2/3 water.\nWater = 20"
+    },
+    {
+      "idx": 21,
+      "gold": "14",
+      "pred": "2",
+      "correct": false,
+      "in_tokens": 89,
+      "out_tokens": 512,
+      "output_tail": "      *   Current age of Raymond = 25.\n        *   Age of Raymond when son was born = 23.\n        *   Years ago = Raymond's current age - Raymond's age when son was born.\n        *   Years ago = 25 - "
+    },
+    {
+      "idx": 22,
+      "gold": "7",
+      "pred": "7",
+      "correct": true,
+      "in_tokens": 99,
+      "out_tokens": 512,
+      "output_tail": "s * 0 DVDs/customer = 0 DVDs.\n    *   Total = 3 + 4 + 0 = 7.\n\n3.  **Draft the Solution:**\n    *   Follow the step-by-step format requested in the prompt's example solution structure (though the prompt"
+    },
+    {
+      "idx": 23,
+      "gold": "8",
+      "pred": "8",
+      "correct": true,
+      "in_tokens": 84,
+      "out_tokens": 512,
+      "output_tail": "equired format.\n\n    *Draft:*\n    1. Calculate the time elapsed: From 1:00 PM to 5:00 PM is 4 hours.\n    2. Calculate the total melting: 4 hours * 2 cm/hour = 8 cm.\n    3. The candle is 8 cm shorter.\n"
+    },
+    {
+      "idx": 24,
+      "gold": "26",
+      "pred": "26",
+      "correct": true,
+      "in_tokens": 83,
+      "out_tokens": 512,
+      "output_tail": "t me to verify or format?\n    *   Actually, re-reading the prompt: \"Solve the following grade-school math problem step by step. At the very end of your response, write the final numeric answer after '"
+    },
+    {
+      "idx": 25,
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "in_tokens": 111,
+      "out_tokens": 512,
+      "output_tail": "+ Apples): 12 + 15 + 6 = 33\n        *   Total Paid: $50\n        *   Cost of Pizza: 50 - 33 = 17\n        *   Cost per Pizza Box: $8.50\n        *   Number of Boxes: 17 / 8.50 = 2\n    *   The calculation"
+    },
+    {
+      "idx": 26,
+      "gold": "243",
+      "pred": "243",
+      "correct": true,
+      "in_tokens": 112,
+      "out_tokens": 512,
+      "output_tail": "\n#### 243.00\n\nWait, I need to check the calculation again.\n$49.50 + $67.50 = $117.00\n$117.00 + $126.00 = $243.00\n\nThe calculation is correct.\n\n#### 243.00\n\nWait, I need to check the calculation again."
+    },
+    {
+      "idx": 27,
+      "gold": "16",
+      "pred": "42",
+      "correct": false,
+      "in_tokens": 100,
+      "out_tokens": 512,
+      "output_tail": "n = $16.00.\n\n4.  **Format the Output:**\n    *   Provide the step-by-step solution as requested.\n    *   Ensure the final line is exactly `#### 16.00` (or `#### 16`). The example shows `#### 42`. Since"
+    },
+    {
+      "idx": 28,
+      "gold": "25",
+      "pred": "25",
+      "correct": true,
+      "in_tokens": 94,
+      "out_tokens": 512,
+      "output_tail": " position - First stop position = $45 - 20 = 25$ miles.\n\n4.  **Format the Output:**\n    *   Provide the step-by-step reasoning clearly.\n    *   Ensure the final line is exactly `#### 25`.\n\n5.  **Draft"
+    },
+    {
+      "idx": 29,
+      "gold": "104",
+      "pred": "104",
+      "correct": true,
+      "in_tokens": 111,
+      "out_tokens": 374,
+      "output_tail": "ost of the boots:**\n    The problem states the heels cost five dollars less than the boots. Therefore, the boots cost five dollars more than the total cost of the heels.\n    $99 + $5 = $104.\n\n#### 104"
+    },
+    {
+      "idx": 30,
+      "gold": "109",
+      "pred": "109",
+      "correct": true,
+      "in_tokens": 83,
+      "out_tokens": 512,
+      "output_tail": "\n\n#### 109\n\nWait, I need to check the logic.\nRatio 7:11. Sum 162.\nTotal parts = 7 + 11 = 18.\nValue of one part = 162 / 18 = 9.\nAllen's share = 11 parts = 11 * 9 = 99.\nDarrell's share = 7 parts = 7 * 9"
+    },
+    {
+      "idx": 31,
+      "gold": "80",
+      "pred": "80",
+      "correct": true,
+      "in_tokens": 107,
+      "out_tokens": 512,
+      "output_tail": "inal numeric answer after '#### '\".\nMy previous output had \"#### 80\" twice. I should ensure it appears exactly once at the very end.\n\nLet's write the response clearly.\n\nStep 1: First guess = 80.\nStep "
+    },
+    {
+      "idx": 32,
+      "gold": "35",
+      "pred": "35",
+      "correct": true,
+      "in_tokens": 85,
+      "out_tokens": 512,
+      "output_tail": "erify or just provided the context.\nBut the instruction is \"Solve...\".\nLet's re-read carefully.\n\"Solve the following grade-school math problem step by step. At the very end of your response, write the"
+    },
+    {
+      "idx": 33,
+      "gold": "70",
+      "pred": "7",
+      "correct": false,
+      "in_tokens": 74,
+      "out_tokens": 512,
+      "output_tail": "$ back into the expression for gold coins:\n$$\\text{Gold coins} = 40 + 30 = 70$$\n\nCheck: $40 \\text{ (silver)} + 70 \\text{ (gold)} = 110 \\text{ total coins}$. This matches the problem statement.\n\n#### 7"
+    },
+    {
+      "idx": 34,
+      "gold": "23",
+      "pred": "42",
+      "correct": false,
+      "in_tokens": 85,
+      "out_tokens": 512,
+      "output_tail": "\n        *   Formula: $A = (\\frac{R}{2}) + 5$.\n        *   Calculation: $\\frac{40}{2} = 20$.\n        *   Calculation: $20 + 5 = 25$.\n        *   So, $A = 25$.\n    *   Step 3: Determine Siobhan's count"
+    },
+    {
+      "idx": 35,
+      "gold": "9",
+      "pred": "42",
+      "correct": false,
+      "in_tokens": 96,
+      "out_tokens": 512,
+      "output_tail": "4.\n        *   $0.25 \\times 4 = 1$.\n    *   Step 3: Calculate points in the second interval.\n        *   Points = Original + Increase.\n        *   Points = $4 + 1 = 5$.\n    *   Step 4: Calculate total"
+    },
+    {
+      "idx": 36,
+      "gold": "75",
+      "pred": "42",
+      "correct": false,
+      "in_tokens": 85,
+      "out_tokens": 512,
+      "output_tail": "st = 60 * 1.25 = 75.\n\nThe answer is 75.\nI will write it as 75.00 to be precise with currency, or just 75.\nThe example '#### 42' is an integer.\nLet's provide the number. 75.\n\nLet's re-read carefully: \""
+    },
+    {
+      "idx": 37,
+      "gold": "2",
+      "pred": "0",
+      "correct": false,
+      "in_tokens": 107,
+      "out_tokens": 512,
+      "output_tail": "sell all of them?\n\"He has 13 lego sets and he sells them for $15 each.\" This usually implies he sold all 13.\n\"He ends up buying 8 video games for $20 each and has $5 left.\"\nTotal money needed = 8 * 20"
+    },
+    {
+      "idx": 38,
+      "gold": "10",
+      "pred": "42",
+      "correct": false,
+      "in_tokens": 88,
+      "out_tokens": 512,
+      "output_tail": "fter '#### ' (for example: #### 42).\"\n\nOkay, I will write the step-by-step solution and then the final answer.\n\nStep 1: Identify total distance.\nTotal distance = 60 miles.\n\nStep 2: Identify total time"
+    },
+    {
+      "idx": 39,
+      "gold": "18",
+      "pred": "42",
+      "correct": false,
+      "in_tokens": 116,
+      "out_tokens": 512,
+      "output_tail": "     *   Running speed ($v_r$) = 4 * Walking speed ($v_w$).\n        *   Skipping speed ($v_s$) = 0.5 * Running speed ($v_r$).\n        *   Skipping speed ($v_s$) = 3 mph.\n        *   Total time ($T$) ="
+    },
+    {
+      "idx": 40,
+      "gold": "8",
+      "pred": "8",
+      "correct": true,
+      "in_tokens": 88,
+      "out_tokens": 512,
+      "output_tail": "tep reasoning clearly.\n    *   Ensure the final line is exactly `#### 8`.\n\n5.  **Review Constraints:**\n    *   \"At the very end of your response, write the final numeric answer after '#### '\".\n    *  "
+    },
+    {
+      "idx": 41,
+      "gold": "200",
+      "pred": "200",
+      "correct": true,
+      "in_tokens": 171,
+      "out_tokens": 512,
+      "output_tail": "stance outside reach = Max throw distance - Dragon's reach.\n        *   Calculation: 1200 - 1000 = 200 feet.\n\n4.  **Draft the Response:**\n    *   Start with the solution steps clearly explained.\n    *"
+    },
+    {
+      "idx": 42,
+      "gold": "26",
+      "pred": "26",
+      "correct": true,
+      "in_tokens": 125,
+      "out_tokens": 512,
+      "output_tail": "    *Draft:*\n    1. First, find the total number of pie pieces. Grandma baked 5 pies, and each pie was cut into 8 pieces. So, 5 * 8 = 40 pieces.\n    2. Next, note how many pieces were left. There were"
+    },
+    {
+      "idx": 43,
+      "gold": "48",
+      "pred": "42",
+      "correct": false,
+      "in_tokens": 105,
+      "out_tokens": 512,
+      "output_tail": "lready consumed: 1800 cal.\n    *   Goal: Find the maximum grams of chips that can be eaten.\n\n3.  **Step-by-Step Calculation:**\n    *   *Step 1: Calculate remaining calories.*\n        *   Target: 2000\n"
+    },
+    {
+      "idx": 44,
+      "gold": "20",
+      "pred": "1",
+      "correct": false,
+      "in_tokens": 121,
+      "out_tokens": 512,
+      "output_tail": "any pounds of beeswax were used.\n    *   If he makes 20 candles, and 1 pound makes 10 candles, then he used 20 / 10 = 2 pounds.\n    *   So, Step 1 should establish the relationship between candles and"
+    },
+    {
+      "idx": 45,
+      "gold": "104",
+      "pred": "42",
+      "correct": false,
+      "in_tokens": 136,
+      "out_tokens": 512,
+      "output_tail": "sh interpretation of \"X times more than Y\" usually implies $Y + (X \\times Y)$. However, sometimes it's ambiguous and can mean \"X times as many as Y\".\n        *   Let's look at the phrasing: \"2/5 times"
+    },
+    {
+      "idx": 46,
+      "gold": "163",
+      "pred": "163",
+      "correct": true,
+      "in_tokens": 137,
+      "out_tokens": 512,
+      "output_tail": "tes from the initial 80? Yes.\nIs it possible she used notes from the package? Yes.\nThe total used is 220.\nThe total remaining is 23.\nThe total initial + purchased = 220 + 23 = 243.\nPurchased = 243 - 8"
+    },
+    {
+      "idx": 47,
+      "gold": "800",
+      "pred": "42",
+      "correct": false,
+      "in_tokens": 94,
+      "out_tokens": 512,
+      "output_tail": "st = $200.\n        *   Blue tie unit price = $40.\n    *   Goal: Find total amount spent on ties (Blue + Red).\n\n3.  **Step-by-Step Calculation:**\n    *   *Step 1: Find number of blue ties.*\n        *  "
+    },
+    {
+      "idx": 48,
+      "gold": "8",
+      "pred": "42",
+      "correct": false,
+      "in_tokens": 80,
+      "out_tokens": 512,
+      "output_tail": " inches per piece.\n    *   Step 3: Calculate result.\n        *   48 / 6 = 8.\n    *   Step 4: State the final answer.\n\n4.  **Format the Output:**\n    *   Provide the step-by-step reasoning clearly.\n   "
+    },
+    {
+      "idx": 49,
+      "gold": "30",
+      "pred": "30",
+      "correct": true,
+      "in_tokens": 87,
+      "out_tokens": 512,
+      "output_tail": "sted.\n    *   Wait, looking closely at the prompt structure: \"Solve the following grade-school math problem step by step. At the very end of your response, write the final numeric answer after '#### '"
+    },
+    {
+      "idx": 50,
+      "gold": "294",
+      "pred": "294",
+      "correct": true,
+      "in_tokens": 80,
+      "out_tokens": 512,
+      "output_tail": "       *   $252 \\text{ eggs/day} \\times 7 \\text{ days} = 1764 \\text{ eggs/week}$.\n    *   Step 2: Convert eggs to dozens.\n        *   $1764 \\text{ eggs} / 12 \\text{ eggs/dozen} = 147 \\text{ dozens}$.\n"
+    },
+    {
+      "idx": 51,
+      "gold": "5",
+      "pred": "5",
+      "correct": true,
+      "in_tokens": 93,
+      "out_tokens": 512,
+      "output_tail": "me.\n    *   Step 3: State final answer.\n    *   Ensure the final line is `#### 5`.\n\n4.  **Review Constraints:**\n    *   Step-by-step explanation.\n    *   Final numeric answer format: `#### [number]`.\n"
+    },
+    {
+      "idx": 52,
+      "gold": "15",
+      "pred": "2",
+      "correct": false,
+      "in_tokens": 106,
+      "out_tokens": 512,
+      "output_tail": "e remaining weight.**\n        *   Remaining weight to remove = 7.5 pounds.\n        *   Weight per toy = 1/2 pound.\n        *   Number of toys = $\\frac{\\text{Remaining Weight}}{\\text{Weight per toy}}$."
+    },
+    {
+      "idx": 53,
+      "gold": "40",
+      "pred": "40",
+      "correct": true,
+      "in_tokens": 144,
+      "out_tokens": 512,
+      "output_tail": "0.\n        *   Car tires: 4 * $40 = $160.\n        *   Total Thursday: $360 + $160 = $520.\n\n    *   **Step 2: Calculate Friday's Revenue.**\n        *   Truck tires: 0 * $60 = $0.\n        *   Car tires:"
+    },
+    {
+      "idx": 54,
+      "gold": "40",
+      "pred": "40",
+      "correct": true,
+      "in_tokens": 125,
+      "out_tokens": 512,
+      "output_tail": ".\nCorrect.\n\nThe solution provided in the prompt seems to be a bit redundant in its explanation but the math is correct. I will just output the final answer as requested.\n\nWait, looking at the provided"
+    },
+    {
+      "idx": 55,
+      "gold": "14",
+      "pred": "14",
+      "correct": true,
+      "in_tokens": 94,
+      "out_tokens": 512,
+      "output_tail": "this means the last thing visible should be that line.\n\n6.  **Final Polish:**\n    *   Write out the steps.\n    *   Append `#### 14`.\n\n    *Self-Correction/Verification:* The prompt example shows `####"
+    },
+    {
+      "idx": 56,
+      "gold": "3",
+      "pred": "3",
+      "correct": true,
+      "in_tokens": 89,
+      "out_tokens": 512,
+      "output_tail": "esult.\n    *   Append the required suffix.\n\n5.  **Review against Constraints:**\n    *   Step-by-step? Yes.\n    *   Final numeric answer after '#### '? Yes.\n    *   No extra text after the final answer"
+    },
+    {
+      "idx": 57,
+      "gold": "83",
+      "pred": "42",
+      "correct": false,
+      "in_tokens": 121,
+      "out_tokens": 512,
+      "output_tail": "\n    *   Goal: Find max integer $n$ such that $W_{truck} + n \\times W_{box} \\le W_{limit}$.\n\n3.  **Step-by-Step Solution:**\n    *   Step 1: Calculate available weight for boxes.\n        *   $Available"
+    },
+    {
+      "idx": 58,
+      "gold": "57",
+      "pred": "57",
+      "correct": true,
+      "in_tokens": 128,
+      "out_tokens": 512,
+      "output_tail": "is is an additional flat fee.\n\"Stephen also added a $4.00 tip.\" -> This is an additional amount.\n\nLet's re-evaluate the calculation based on the standard interpretation of such word problems.\nBase: $4"
+    },
+    {
+      "idx": 59,
+      "gold": "187",
+      "pred": "187",
+      "correct": true,
+      "in_tokens": 76,
+      "out_tokens": 512,
+      "output_tail": "raspberries in the clusters to the individual raspberries.\n\n    1. First, calculate the number of raspberries in the clusters:\n       6 clusters \u00d7 20 raspberries per cluster = 120 raspberries.\n\n    2."
+    },
+    {
+      "idx": 60,
+      "gold": "17",
+      "pred": "17",
+      "correct": true,
+      "in_tokens": 82,
+      "out_tokens": 512,
+      "output_tail": " groups that make up the non-good oranges.\nWait, \"Bad\" and \"Unripe\" and \"Sour\" are attributes.\nIf an orange is bad, is it unripe? Maybe.\nIf an orange is unripe, is it sour? Maybe.\nBut the problem says"
+    },
+    {
+      "idx": 61,
+      "gold": "1430",
+      "pred": "1380",
+      "correct": false,
+      "in_tokens": 105,
+      "out_tokens": 512,
+      "output_tail": "t the structure.\n1. Pays $500.\n2. Pays $800.\n3. Pays 10% of \"that\".\nIf \"that\" means the sum of the previous payments, it is $1300.\nIf \"that\" means the last payment mentioned ($800), it is $800.\n\nLet's"
+    },
+    {
+      "idx": 62,
+      "gold": "25000",
+      "pred": "5",
+      "correct": false,
+      "in_tokens": 112,
+      "out_tokens": 512,
+      "output_tail": "ualifies for the 5% benefit starting after 20 years.\n    *   Wait, the text says \"Starting after 20 years, she becomes entitled to 5% of the value of the pension per year.\"\n    *   This might mean the"
+    },
+    {
+      "idx": 63,
+      "gold": "1596",
+      "pred": "42",
+      "correct": false,
+      "in_tokens": 113,
+      "out_tokens": 512,
+      "output_tail": "-Step Calculation:**\n    *   **Step 1:** Determine the charge for the first half.\n        *   Months: 6.\n        *   Rate: $140/month.\n        *   Total 1st half: $6 \\times 140 = 840$.\n    *   **Step "
+    },
+    {
+      "idx": 64,
+      "gold": "300",
+      "pred": "8",
+      "correct": false,
+      "in_tokens": 136,
+      "out_tokens": 512,
+      "output_tail": "gain\" usually implies the amount consumed since the last fill-up. If the tank holds 12 gallons, and she put in 4 gallons to fill it, it means 8 gallons were left over? No, that doesn't make sense with"
+    },
+    {
+      "idx": 65,
+      "gold": "36",
+      "pred": "42",
+      "correct": false,
+      "in_tokens": 91,
+      "out_tokens": 512,
+      "output_tail": "*   Total per week: $3 \\text{ hours/session} \\times 3 \\text{ sessions} = 9$ hours.\n    *   Step 3: Total time in 4 weeks.\n        *   Weeks: 4.\n        *   Total time: $9 \\text{ hours/week} \\times 4 \\"
+    },
+    {
+      "idx": 66,
+      "gold": "48",
+      "pred": "48",
+      "correct": true,
+      "in_tokens": 102,
+      "out_tokens": 512,
+      "output_tail": "ls\u2019 basketball team and a boys\u2019 basketball team\".\nDoes \"sent\" imply they are distinct entities? Yes.\n\"each team has 5 players each\".\n\"Each school has also sent a coach for each team\".\nSo 2 coaches per"
+    },
+    {
+      "idx": 67,
+      "gold": "595",
+      "pred": "595",
+      "correct": true,
+      "in_tokens": 98,
+      "out_tokens": 380,
+      "output_tail": " **Emeralds:** There are twice the number of emeralds as rubies.\n    $$140 \\times 2 = 280$$ emeralds.\n4.  **Total Gems:** Sum the counts of all three gem types.\n    $$175 + 140 + 280 = 595$$\n\n#### 595"
+    },
+    {
+      "idx": 68,
+      "gold": "36",
+      "pred": "42",
+      "correct": false,
+      "in_tokens": 81,
+      "out_tokens": 512,
+      "output_tail": " is the standard interpretation.\nIs it possible the problem implies something else? \"5 students to every teacher\" usually means a ratio of 5:1 (Students:Teachers).\nSo, Teachers = Students / 5.\n180 / 5"
+    },
+    {
+      "idx": 69,
+      "gold": "60",
+      "pred": "42",
+      "correct": false,
+      "in_tokens": 95,
+      "out_tokens": 512,
+      "output_tail": "by step. At the very end of your response, write the final numeric answer after '#### ' (for example: #### 42).\"\n    *   The text provided *after* \"Problem:\" includes a \"Solution:\" section. This looks"
+    },
+    {
+      "idx": 70,
+      "gold": "7425",
+      "pred": "7425",
+      "correct": true,
+      "in_tokens": 96,
+      "out_tokens": 512,
+      "output_tail": "eframe: 1 week.\n\n3.  **Step-by-Step Calculation:**\n    *   Step 1: Calculate weekday classes.\n        *   5 days * 5 classes/day = 25 classes.\n    *   Step 2: Calculate Saturday classes.\n        *   8"
+    },
+    {
+      "idx": 71,
+      "gold": "60",
+      "pred": "60",
+      "correct": true,
+      "in_tokens": 88,
+      "out_tokens": 512,
+      "output_tail": " ensure nothing follows it).\n\n6.  **Construct Final Response:**\n    *   Start with the solution steps.\n    *   End with the required format.\n\n    *Draft:*\n    1. The first recipe has 20 instructions.\n"
+    },
+    {
+      "idx": 72,
+      "gold": "221",
+      "pred": "221",
+      "correct": true,
+      "in_tokens": 93,
+      "out_tokens": 512,
+      "output_tail": "\n        *   129 + 90 = 219\n        *   219 + 2 = 221\n    *   Calculation is correct.\n\n3.  **Draft the Response:**\n    *   Follow the step-by-step structure provided in the prompt's example solution ("
+    },
+    {
+      "idx": 73,
+      "gold": "255",
+      "pred": "255",
+      "correct": true,
+      "in_tokens": 88,
+      "out_tokens": 512,
+      "output_tail": "erpretation for \"grade-school math\" problems is that the interest is a flat percentage of the principal amount.\n\nSo,\nTotal Cost = 5 * 150 = 750.\nInterest = 2% of 750 = 15.\nTotal = 765.\nMonthly = 765 /"
+    },
+    {
+      "idx": 74,
+      "gold": "88",
+      "pred": "42",
+      "correct": false,
+      "in_tokens": 167,
+      "out_tokens": 512,
+      "output_tail": "as a flower stand at the Farmers Market. He sells three kinds of flowers: marigolds, petunias and begonias. He usually sells marigolds for $2.74 per pot, petunias for $1.87 per pot and begonias for $2"
+    },
+    {
+      "idx": 75,
+      "gold": "60",
+      "pred": "12",
+      "correct": false,
+      "in_tokens": 110,
+      "out_tokens": 512,
+      "output_tail": "are footage of a level.\n\n3.  **Step-by-Step Calculation:**\n    *   Level 4 (Top): 16\n    *   Level 3: $16 \\times 2 = 32$\n    *   Level 2: $32 \\times 2 = 64$\n    *   Level 1 (Bottom): $64 \\times 2 = 12"
+    },
+    {
+      "idx": 76,
+      "gold": "5",
+      "pred": "42",
+      "correct": false,
+      "in_tokens": 128,
+      "out_tokens": 512,
+      "output_tail": "care about the first year).\n    *   Bag size: 110 cups/bag.\n    *   Goal: Find the number of bags used in the first year.\n\n3.  **Step-by-Step Calculation:**\n    *   Step 1: Determine days in the first"
+    },
+    {
+      "idx": 77,
+      "gold": "100",
+      "pred": "100",
+      "correct": true,
+      "in_tokens": 89,
+      "out_tokens": 447,
+      "output_tail": "id} = \\frac{400}{4} = 100 \\text{ pounds} $$\n\n4.  **Calculate the difference:**\n    Subtract David's amount from Raymond's amount.\n    $$ \\text{Difference} = 200 - 100 = 100 \\text{ pounds} $$\n\n#### 100"
+    },
+    {
+      "idx": 78,
+      "gold": "6",
+      "pred": "6",
+      "correct": true,
+      "in_tokens": 86,
+      "out_tokens": 512,
+      "output_tail": ".00.\n\n#### 6.00\n\nWait, I need to check the logic again.\nThe problem asks: \"How much money does he save by buying 18 flowers at the better price?\"\n\nLet's re-read carefully.\nOption A: 3 flowers for $2.5"
+    },
+    {
+      "idx": 79,
+      "gold": "70",
+      "pred": "70",
+      "correct": true,
+      "in_tokens": 92,
+      "out_tokens": 512,
+      "output_tail": "ash.\n\nWait, looking at the example: \"#### 42\".\nSo I should end with:\n#### 70\n\nI will construct the final response.\n\nStep 1: Calculate the discount amount.\nThe original cost is $100.\nThe discount is 30"
+    },
+    {
+      "idx": 80,
+      "gold": "10",
+      "pred": "42",
+      "correct": false,
+      "in_tokens": 79,
+      "out_tokens": 512,
+      "output_tail": "water (24 liters).\n    *   Step 2: Calculate water per girl (1/6 * 24 = 4 liters).\n    *   Step 3: Calculate total water for two girls (2 * 4 = 8 liters).\n    *   Step 4: Identify water for the boy (6"
+    },
+    {
+      "idx": 81,
+      "gold": "17",
+      "pred": "17",
+      "correct": true,
+      "in_tokens": 103,
+      "out_tokens": 512,
+      "output_tail": " Add 21: $10 + 21 = 31$\n    *   Add 23: $31 + 23 = 54$\n    *   Subtract 9: $54 - 9 = 45$\n    *   Subtract 28: $45 - 28 = 17$\n\n4.  **Format the Output:**\n    *   Provide the solution steps clearly.\n   "
+    },
+    {
+      "idx": 82,
+      "gold": "623",
+      "pred": "623",
+      "correct": true,
+      "in_tokens": 74,
+      "out_tokens": 512,
+      "output_tail": "ur response, write the final numeric answer after '#### '\".\nI should ensure no text follows the '#### 623'.\n\nLet's write out the steps clearly.\nStep 1: Determine Grace's weight.\nStep 2: Determine Alex"
+    },
+    {
+      "idx": 83,
+      "gold": "600",
+      "pred": "600",
+      "correct": true,
+      "in_tokens": 76,
+      "out_tokens": 512,
+      "output_tail": "s is 600.\n\n#### 600\n\nThe total number of thorns is 600.\n\n#### 600\n\nThe total number of thorns is 600.\n\n#### 600\n\nThe total number of thorns is 600.\n\n#### 600\n\nThe total number of thorns is 600.\n\n#### "
+    },
+    {
+      "idx": 84,
+      "gold": "15",
+      "pred": "42",
+      "correct": false,
+      "in_tokens": 68,
+      "out_tokens": 512,
+      "output_tail": "2$.\n    *   Isolate the term with $L$: $2L = 22 - 8$.\n    *   Calculate: $2L = 14$.\n    *   Solve for $L$: $L = 14 / 2 = 7$.\n    *   Calculate $W$: $W = L + 8 = 7 + 8 = 15$.\n    *   Check: $15 + 7 = 2"
+    },
+    {
+      "idx": 85,
+      "gold": "44",
+      "pred": "1",
+      "correct": false,
+      "in_tokens": 127,
+      "out_tokens": 512,
+      "output_tail": "tually, the prompt says \"Solve the following...\". Then it lists \"Problem: ...\". Then it lists \"Solution: ...\".\n   The text under \"Solution:\" in the prompt is:\n   \"1. Calculate the number of years Gene"
+    },
+    {
+      "idx": 86,
+      "gold": "22",
+      "pred": "22",
+      "correct": true,
+      "in_tokens": 132,
+      "out_tokens": 512,
+      "output_tail": "irst alarm cycle:**\n    The problem states that the first time the alarm went off, it rang **4 times**.\n\n2.  **Analyze the second alarm cycle:**\n    The problem states that the second time it went off"
+    },
+    {
+      "idx": 87,
+      "gold": "9360",
+      "pred": "10080",
+      "correct": false,
+      "in_tokens": 123,
+      "out_tokens": 512,
+      "output_tail": "$2,160.\n    *   New annual salary = Salary after 5 years + Total increase\n    *   New annual salary = $7,920 + $2,160 = $10,080\n\n    *Alternative interpretation check*: Does \"every year\" mean compound"
+    },
+    {
+      "idx": 88,
+      "gold": "8000",
+      "pred": "42",
+      "correct": false,
+      "in_tokens": 80,
+      "out_tokens": 512,
+      "output_tail": "*Review the Provided Solution in the Prompt:**\n    *   The prompt actually *includes* a solution text already (\"Solution: Let x be...\").\n    *   Wait, the prompt says \"Solve the following grade-school"
+    },
+    {
+      "idx": 89,
+      "gold": "24",
+      "pred": "42",
+      "correct": false,
+      "in_tokens": 93,
+      "out_tokens": 512,
+      "output_tail": "to see if it's correct.\n        *   Invited guests: 16.\n        *   Bags per guest: 0.75.\n        *   Total bags: 16 * 0.75 = 12.\n        *   Cost per bag: $2.\n        *   Total cost: 12 * 2 = 24.\n   "
+    },
+    {
+      "idx": 90,
+      "gold": "225",
+      "pred": "225",
+      "correct": true,
+      "in_tokens": 130,
+      "out_tokens": 512,
+      "output_tail": "**\n    *   Start with the solution steps as requested.\n    *   End with the specific format.\n\n    *Draft:*\n    1. Determine how much an adult eats: 10 lbs.\n    2. Determine how much a child eats: 10 /"
+    },
+    {
+      "idx": 91,
+      "gold": "28",
+      "pred": "28",
+      "correct": true,
+      "in_tokens": 80,
+      "out_tokens": 271,
+      "output_tail": "e three have is 28.\n\nCindy has 4 pets.\nMarcia has 2 more than Cindy, so Marcia has 4 + 2 = 6 pets.\nJan has 3 times as many as Marcia, so Jan has 3 * 6 = 18 pets.\nThe total is 4 + 6 + 18 = 28.\n\n#### 28"
+    },
+    {
+      "idx": 92,
+      "gold": "4",
+      "pred": "4",
+      "correct": true,
+      "in_tokens": 95,
+      "out_tokens": 512,
+      "output_tail": " 1$\n    *   Question: \"how old is Jackson?\"\n\n3.  **Step-by-Step Solution:**\n    *   Step 1: Find Corey's age.\n        *   We know James is 10.\n        *   James is 1 year younger than Corey.\n        *"
+    },
+    {
+      "idx": 93,
+      "gold": "36",
+      "pred": "36.36",
+      "correct": false,
+      "in_tokens": 128,
+      "out_tokens": 512,
+      "output_tail": "is $40 / 1.1 = 36.3636...$\nIf I round to two decimal places, it is 36.36.\nIf I round to one decimal place, it is 36.4.\nIf I round to the nearest integer, it is 36.\n\nLet's look at the phrasing again. \""
+    },
+    {
+      "idx": 94,
+      "gold": "348",
+      "pred": "42",
+      "correct": false,
+      "in_tokens": 95,
+      "out_tokens": 512,
+      "output_tail": "ber of cats.\nGiven: 2 cats for every dog.\nGiven: 60 dogs.\nCalculation: $60 \\times 2 = 120$ cats.\n\nStep 2: Determine the combined number of dogs and cats.\nCalculation: $60 \\text{ (dogs)} + 120 \\text{ ("
+    },
+    {
+      "idx": 95,
+      "gold": "40",
+      "pred": "40",
+      "correct": true,
+      "in_tokens": 86,
+      "out_tokens": 512,
+      "output_tail": "at, I should generate a response that follows the instruction \"Solve... step by step\" and ends with the specific format.\n    *   Wait, is the user asking me to *act* as the solver, or are they showing"
+    },
+    {
+      "idx": 96,
+      "gold": "3",
+      "pred": "3",
+      "correct": true,
+      "in_tokens": 76,
+      "out_tokens": 512,
+      "output_tail": "sleep from Harry's sleep.\n    9 - 6 = 3 hours.\n    #### 3\n\n5.  **Review against Constraints:**\n    *   Step-by-step? Yes.\n    *   Final numeric answer after '#### '? Yes.\n    *   Example format: `####"
+    },
+    {
+      "idx": 97,
+      "gold": "12",
+      "pred": "42",
+      "correct": false,
+      "in_tokens": 98,
+      "out_tokens": 512,
+      "output_tail": "#### 42.\n\n2.  **Analyze the Problem:**\n    *   Input:\n        *   Volume loss: 50% (lose half volume).\n        *   Can size: 16 ounces.\n        *   Tomatoes per can: 3.\n        *   Final sauce volume:"
+    },
+    {
+      "idx": 98,
+      "gold": "5",
+      "pred": "5",
+      "correct": true,
+      "in_tokens": 140,
+      "out_tokens": 512,
+      "output_tail": "= $x$.\n        *   Cars in remaining 15 mins = 20.\n        *   Cars taking exit = 5.\n    *   Set up the equation: The sum of cars leaving the motorway (driving through or taking exit) equals the total"
+    },
+    {
+      "idx": 99,
+      "gold": "58",
+      "pred": "58",
+      "correct": true,
+      "in_tokens": 126,
+      "out_tokens": 512,
+      "output_tail": "late plants given away.\n        *   She gives 1 from each of the 40 ledges.\n        *   $40 \\times 1 = 40$.\n    *   Step 4: Calculate remaining plants.\n        *   Total - Given = $98 - 40 = 58$.\n\n4. "
+    }
+  ]
+}

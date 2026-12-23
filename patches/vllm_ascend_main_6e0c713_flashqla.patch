@@ -1,0 +1,1197 @@
+diff --git a/tests/ut/ops/test_flashqla_gdn.py b/tests/ut/ops/test_flashqla_gdn.py
+new file mode 100644
+index 0000000..af246c4
+--- /dev/null
++++ b/tests/ut/ops/test_flashqla_gdn.py
+@@ -0,0 +1,695 @@
++# SPDX-License-Identifier: Apache-2.0
++# SPDX-FileCopyrightText: Copyright contributors to the vLLM project
++
++"""CPU unit tests for the optional FlashQLA-NPU GDN prefill backend.
++
++Runs purely on CPU without requiring NPU hardware or TileLang. Every test passes
++valid chunk metadata (`prebuilt_meta`) and exercises the real adapter, config
++precedence, backward compatibility, SOC/graph-capture/TileLang eligibility,
++mutual-exclusion guards, and `AscendGatedDeltaNetAttention._forward_core`
++execution paths with real state-index and per-slot tensor write verification.
++"""
++
++from __future__ import annotations
++
++import builtins
++import inspect
++from contextlib import ExitStack
++from types import SimpleNamespace
++from unittest.mock import MagicMock, Mock, patch
++
++import pytest
++import torch
++from torch import nn
++
++import vllm_ascend.ops.flashqla_gdn as flashqla_gdn
++
++
++def _valid_chunk_meta(total_tokens: int = 2048, seq_lens: list[int] | None = None):
++    lens = seq_lens if seq_lens is not None else [total_tokens]
++    cu = [0]
++    for seg in lens:
++        cu.append(cu[-1] + seg)
++    return SimpleNamespace(
++        cu_seqlens_host=cu,
++        keep_meta=None,
++        cu_seqlens_kern=None,
++    )
++
++
++def _base_plan_kwargs(total_tokens: int = 2048, seq_lens: list[int] | None = None):
++    return dict(
++        num_k_heads=8,
++        num_v_heads=16,
++        head_k_dim=128,
++        head_v_dim=128,
++        total_tokens=total_tokens,
++        prebuilt_meta=_valid_chunk_meta(total_tokens, seq_lens),
++        dtype=torch.bfloat16,
++        device_type="npu",
++        can_use_bnsd_conv=True,
++        has_spec_decode=False,
++        use_recoverssm=False,
++        use_checkpoint_prefill=False,
++        pcp_world_size=1,
++        mixed_decode_prefill_unsplit=False,
++    )
++
++
++@pytest.fixture(autouse=True)
++def _reset_flashqla_cache():
++    flashqla_gdn._import_flashqla.cache_clear()
++    flashqla_gdn._LOGGED_FLASHQLA_ACTIVE = False
++    yield
++    flashqla_gdn._import_flashqla.cache_clear()
++    flashqla_gdn._LOGGED_FLASHQLA_ACTIVE = False
++
++
++def test_default_fla_mode_never_imports_flashqla(monkeypatch):
++    monkeypatch.delenv("VLLM_ASCEND_GDN_PREFILL_BACKEND", raising=False)
++    monkeypatch.setattr(flashqla_gdn, "_get_initialized_ascend_config", lambda: None)
++    with patch.object(flashqla_gdn, "_import_flashqla") as m_imp:
++        assert flashqla_gdn.plan_flashqla_prefill(**_base_plan_kwargs(4096)) is None
++        m_imp.assert_not_called()
++
++    monkeypatch.setenv("VLLM_ASCEND_GDN_PREFILL_BACKEND", "fla")
++    with patch.object(flashqla_gdn, "_import_flashqla") as m_imp:
++        assert flashqla_gdn.plan_flashqla_prefill(**_base_plan_kwargs(4096)) is None
++        m_imp.assert_not_called()
++
++
++def test_additional_config_backward_compat_auto_and_explicit_opt_in(monkeypatch):
++    """Existing additional_config['gdn_prefill_backend']='auto' stays on FLA; opt-in is explicit."""
++    # 1. Existing additional_config="auto" stays "fla" (even if env is set) and never imports flashqla
++    monkeypatch.setenv("VLLM_ASCEND_GDN_PREFILL_BACKEND", "flashqla")
++    cfg_legacy_auto = SimpleNamespace(gdn_prefill_backend="auto")
++    assert flashqla_gdn.get_gdn_prefill_backend_mode(ascend_config=cfg_legacy_auto) == "fla"
++    with patch.object(flashqla_gdn, "_import_flashqla") as m_imp:
++        kw = _base_plan_kwargs(4096)
++        kw["ascend_config"] = cfg_legacy_auto
++        assert flashqla_gdn.plan_flashqla_prefill(**kw) is None
++        m_imp.assert_not_called()
++
++    # 2. Explicit opt-in additional_config="flashqla" or "flashqla_auto" overrides env="fla"
++    monkeypatch.setenv("VLLM_ASCEND_GDN_PREFILL_BACKEND", "fla")
++    assert flashqla_gdn.get_gdn_prefill_backend_mode(ascend_config=SimpleNamespace(gdn_prefill_backend="flashqla")) == (
++        "flashqla"
++    )
++    assert (
++        flashqla_gdn.get_gdn_prefill_backend_mode(ascend_config=SimpleNamespace(gdn_prefill_backend="flashqla_auto"))
++        == "auto"
++    )
++
++    # 3. additional_config="triton" overrides env="flashqla" -> "fla"
++    monkeypatch.setenv("VLLM_ASCEND_GDN_PREFILL_BACKEND", "flashqla")
++    assert flashqla_gdn.get_gdn_prefill_backend_mode(ascend_config=SimpleNamespace(gdn_prefill_backend="triton")) == (
++        "fla"
++    )
++
++    # 4. additional_config=None defers to Ascend env var ("auto" / "flashqla_auto" / "flashqla")
++    monkeypatch.setenv("VLLM_ASCEND_GDN_PREFILL_BACKEND", "auto")
++    assert flashqla_gdn.get_gdn_prefill_backend_mode(ascend_config=SimpleNamespace(gdn_prefill_backend=None)) == "auto"
++
++    # 5. Unsupported CUDA-only value warns and falls back to "fla"
++    assert (
++        flashqla_gdn.get_gdn_prefill_backend_mode(ascend_config=SimpleNamespace(gdn_prefill_backend="flashinfer"))
++        == "fla"
++    )
++
++    # 6. Verify ascend_config.py keeps kda_prefill_backend strictly untouched
++    from vllm_ascend import ascend_config as ac
++
++    assert "gdn_prefill_backend" in ac.AscendConfig.__dataclass_fields__
++    init_src = inspect.getsource(ac.init_ascend_config)
++    assert '_TRITON_COMPATIBLE_VALUES = ("auto", "triton")' in init_src
++    assert 'additional_config.get("kda_prefill_backend")' in init_src
++    assert '_GDN_COMPATIBLE_VALUES = ("auto", "triton", "fla", "flashqla", "flashqla_auto")' in init_src
++
++
++def test_missing_flashqla_package_actually_attempts_import_and_falls_back(monkeypatch):
++    """Valid metadata MUST reach _import_flashqla() and attempt `import flashqla`."""
++    monkeypatch.setenv("VLLM_ASCEND_GDN_PREFILL_BACKEND", "auto")
++    monkeypatch.setattr(flashqla_gdn, "_get_initialized_ascend_config", lambda: None)
++
++    orig_import = builtins.__import__
++    flashqla_import_attempts = []
++
++    def _failing_import(name, *args, **kwargs):
++        if name == "flashqla" or name.startswith("flashqla."):
++            flashqla_import_attempts.append(name)
++            raise ModuleNotFoundError("No module named 'flashqla'")
++        return orig_import(name, *args, **kwargs)
++
++    with patch("builtins.__import__", side_effect=_failing_import):
++        dec = flashqla_gdn.plan_flashqla_prefill(**_base_plan_kwargs(4096))
++
++    assert dec is None
++    assert len(flashqla_import_attempts) == 1
++
++
++@pytest.mark.parametrize(
++    "guard_overrides",
++    [
++        {"has_spec_decode": True},  # MTP / speculative decode
++        {"use_recoverssm": True},  # RecoverSSM
++        {"use_checkpoint_prefill": True},  # Prefix cache / checkpoint export
++        {"pcp_world_size": 2},  # Prefill Context Parallel (PCP)
++        {"mixed_decode_prefill_unsplit": True},  # Unsplit mixed decode + prefill
++        {"dtype": torch.float16},  # Non-BF16 dtype
++        {"device_type": "cpu"},  # Non-NPU device
++        {"total_tokens": 0},  # Empty prefill
++        {"prebuilt_meta": None},  # Missing prebuilt chunk metadata
++    ],
++)
++def test_mutual_exclusion_guards_decline_before_import_and_safe_case_accepts(monkeypatch, guard_overrides):
++    monkeypatch.setenv("VLLM_ASCEND_GDN_PREFILL_BACKEND", "flashqla")
++    monkeypatch.setattr(flashqla_gdn, "_get_initialized_ascend_config", lambda: None)
++
++    accepted = SimpleNamespace(backend="flashqla", reason="forced_flashqla")
++    fake_fq = SimpleNamespace(select_gdn_backend=MagicMock(return_value=accepted))
++
++    with patch.object(flashqla_gdn, "_import_flashqla", return_value=fake_fq) as m_imp:
++        kw = _base_plan_kwargs(4096)
++        kw.update(guard_overrides)
++        assert flashqla_gdn.plan_flashqla_prefill(**kw) is None
++        m_imp.assert_not_called()
++        fake_fq.select_gdn_backend.assert_not_called()
++
++        # Baseline safe kwargs MUST reach select_gdn_backend and accept (proves no false early return)
++        dec = flashqla_gdn.plan_flashqla_prefill(**_base_plan_kwargs(4096))
++        assert dec is accepted
++        m_imp.assert_called_once()
++        fake_fq.select_gdn_backend.assert_called_once()
++        call_kw = fake_fq.select_gdn_backend.call_args.kwargs
++        assert call_kw["allow_graph_capture"] is False
++        assert call_kw["enable_wy_cp"] is False
++
++
++@pytest.mark.parametrize(
++    "soc_name,expect_eligible",
++    [
++        ("Ascend910_9382", True),
++        ("Ascend910B", False),
++        ("Ascend910B4", False),
++        ("Ascend950PR", False),
++        ("Ascend310P3", False),
++        ("unknown", False),
++    ],
++)
++def test_soc_eligibility_graph_capture_and_missing_tilelang(monkeypatch, soc_name, expect_eligible):
++    """Verify SOC gating, ACLGraph capture decline, and missing TileLang decline cleanly."""
++    monkeypatch.setenv("VLLM_ASCEND_GDN_PREFILL_BACKEND", "flashqla")
++    monkeypatch.setattr(flashqla_gdn, "_get_initialized_ascend_config", lambda: None)
++
++    try:
++        import flashqla.compatibility as fq_compat
++        import flashqla.dispatch as fq_dispatch
++    except Exception:
++        # Pure CPU CI without flashqla installed: verify adapter honors ineligible backend decisions
++        # returned for unsupported SOC, active stream capture, or missing TileLang.
++        reasons = {
++            "soc": "unsupported_soc",
++            "capture": "graph_capture_disabled",
++            "tilelang": "tilelang_unavailable",
++        }
++        fake_soc_fq = SimpleNamespace(
++            get_npu_device_name=lambda: soc_name,
++            is_supported_ascend_soc=lambda: True,
++            select_gdn_backend=MagicMock(return_value=SimpleNamespace(backend="flashqla", reason="mock_ok")),
++        )
++        with patch.object(flashqla_gdn, "_import_flashqla", return_value=fake_soc_fq):
++            dec = flashqla_gdn.plan_flashqla_prefill(**_base_plan_kwargs(4096))
++            if expect_eligible:
++                assert dec is not None and dec.backend == "flashqla"
++            else:
++                assert dec is None
++                fake_soc_fq.select_gdn_backend.assert_not_called()
++        for reason in reasons.values():
++            declined = SimpleNamespace(backend="fla_npu", reason=reason)
++            fake_fq = SimpleNamespace(
++                get_npu_device_name=lambda: "Ascend910_9382",
++                is_supported_ascend_soc=lambda: True,
++                select_gdn_backend=MagicMock(return_value=declined),
++            )
++            with patch.object(flashqla_gdn, "_import_flashqla", return_value=fake_fq):
++                assert flashqla_gdn.plan_flashqla_prefill(**_base_plan_kwargs(4096)) is None
++                fake_fq.select_gdn_backend.assert_called_once()
++        return
++
++    fq_compat.is_tilelang_available.cache_clear()
++    fq_compat.get_npu_device_name.cache_clear()
++    fq_wrapper = SimpleNamespace(
++        get_npu_device_name=lambda: fq_compat.get_npu_device_name(),
++        is_supported_ascend_soc=fq_compat.is_supported_ascend_soc,
++        select_gdn_backend=fq_dispatch.select_gdn_backend,
++    )
++    with (
++        patch.object(fq_compat, "is_npu_available", return_value=True),
++        patch.object(fq_compat, "get_npu_device_name", return_value=soc_name),
++        patch.object(fq_compat, "is_tilelang_available", return_value=True),
++        patch.object(fq_dispatch, "is_current_stream_capturing", return_value=False),
++        patch.object(flashqla_gdn, "_import_flashqla", return_value=fq_wrapper),
++    ):
++        dec = flashqla_gdn.plan_flashqla_prefill(**_base_plan_kwargs(4096))
++        if expect_eligible:
++            assert dec is not None and dec.backend == "flashqla"
++        else:
++            assert dec is None
++
++    # Active ACLGraph / NPU stream capture MUST decline cleanly pre-conv1d even on Atlas A3
++    with (
++        patch.object(fq_compat, "is_npu_available", return_value=True),
++        patch.object(fq_compat, "get_npu_device_name", return_value="Ascend910_9382"),
++        patch.object(fq_compat, "is_tilelang_available", return_value=True),
++        patch.object(fq_dispatch, "is_current_stream_capturing", return_value=True),
++        patch.object(flashqla_gdn, "_import_flashqla", return_value=fq_wrapper),
++    ):
++        assert flashqla_gdn.plan_flashqla_prefill(**_base_plan_kwargs(4096)) is None
++
++    # Missing TileLang MUST decline cleanly pre-conv1d even when flashqla is importable
++    with (
++        patch.object(fq_compat, "is_npu_available", return_value=True),
++        patch.object(fq_compat, "get_npu_device_name", return_value="Ascend910_9382"),
++        patch.object(fq_compat, "is_tilelang_available", return_value=False),
++        patch.object(fq_dispatch, "is_current_stream_capturing", return_value=False),
++        patch.object(flashqla_gdn, "_import_flashqla", return_value=fq_wrapper),
++    ):
++        assert flashqla_gdn.plan_flashqla_prefill(**_base_plan_kwargs(4096)) is None
++
++
++def test_real_auto_threshold_1536_boundary_and_no_wy_cp(monkeypatch):
++    """Verify exact unified auto threshold (1536) and enable_wy_cp=False."""
++    monkeypatch.setenv("VLLM_ASCEND_GDN_PREFILL_BACKEND", "auto")
++    monkeypatch.setattr(flashqla_gdn, "_get_initialized_ascend_config", lambda: None)
++
++    try:
++        import flashqla.compatibility as fq_compat
++        import flashqla.dispatch as fq_dispatch
++
++        has_real_dispatch = True
++    except Exception:
++        has_real_dispatch = False
++
++    if has_real_dispatch:
++        fake_elig = fq_compat.EligibilityResult(eligible=True, reason="cpu_ci_mock_a3")
++        with (
++            patch.object(fq_dispatch, "check_flashqla_eligibility", return_value=fake_elig),
++            patch.object(
++                flashqla_gdn,
++                "_import_flashqla",
++                return_value=SimpleNamespace(
++                    get_npu_device_name=lambda: "Ascend910_9382",
++                    is_supported_ascend_soc=lambda: True,
++                    select_gdn_backend=fq_dispatch.select_gdn_backend,
++                ),
++            ),
++        ):
++            assert flashqla_gdn.plan_flashqla_prefill(**_base_plan_kwargs(1024)) is None
++            assert flashqla_gdn.plan_flashqla_prefill(**_base_plan_kwargs(1535)) is None
++            d_1536 = flashqla_gdn.plan_flashqla_prefill(**_base_plan_kwargs(1536))
++            assert d_1536 is not None and d_1536.backend == "flashqla" and d_1536.use_wy_cp is False
++            d_2048 = flashqla_gdn.plan_flashqla_prefill(**_base_plan_kwargs(2048))
++            assert d_2048 is not None and d_2048.backend == "flashqla" and d_2048.use_wy_cp is False
++            tp1_kw = _base_plan_kwargs(8192)
++            tp1_kw.update(num_k_heads=16, num_v_heads=32)
++            assert flashqla_gdn.plan_flashqla_prefill(**tp1_kw) is None
++    else:
++
++        def _fake_select(**kw):
++            assert kw["enable_wy_cp"] is False
++            assert kw["allow_graph_capture"] is False
++            if kw["total_tokens"] < 1536:
++                return SimpleNamespace(backend="fla_npu_bnsd", reason="auto_small_chunk_bnsd_fla")
++            return SimpleNamespace(backend="flashqla", reason="auto_flashqla")
++
++        fake_fq = SimpleNamespace(select_gdn_backend=MagicMock(side_effect=_fake_select))
++        with patch.object(flashqla_gdn, "_import_flashqla", return_value=fake_fq):
++            assert flashqla_gdn.plan_flashqla_prefill(**_base_plan_kwargs(1535)) is None
++            d = flashqla_gdn.plan_flashqla_prefill(**_base_plan_kwargs(1536))
++            assert d is not None and d.backend == "flashqla"
++            assert fake_fq.select_gdn_backend.call_count == 2
++
++
++def _make_forward_core_layer(hk: int = 8, hv: int = 16, d: int = 128, num_slots: int = 5):
++    key_dim = hk * d
++    val_dim = hv * d
++    conv_dim = 2 * key_dim + val_dim
++
++    def _rearrange(mixed_qkv):
++        if mixed_qkv is None:
++            return None, None, None
++        q, k, v = mixed_qkv.split([key_dim, key_dim, val_dim], dim=-1)
++        t = mixed_qkv.shape[0]
++        return q.reshape(1, t, hk, d), k.reshape(1, t, hk, d), v.reshape(1, t, hv, d)
++
++    conv1d = nn.Module()
++    conv1d.weight = nn.Parameter(torch.zeros((conv_dim, 1, 4), dtype=torch.bfloat16))
++    conv1d.bias = None
++
++    return SimpleNamespace(
++        prefix="layers.0.linear_attn",
++        activation="silu",
++        head_k_dim=d,
++        head_v_dim=d,
++        num_k_heads=hk,
++        num_v_heads=hv,
++        tp_size=1,
++        key_dim=key_dim,
++        value_dim=val_dim,
++        num_spec=1,
++        conv_kernel_size=4,
++        conv1d=conv1d,
++        A_log=torch.zeros(hv, dtype=torch.float32),
++        dt_bias=torch.zeros(hv, dtype=torch.float32),
++        _recurrent_dt_bias_fp32=torch.zeros(hv, dtype=torch.float32),
++        use_gdn_recoverssm=False,
++        _ascend_internal_checkpoint_enabled=False,
++        _exports_checkpoints=False,
++        rearrange_mixed_qkv=_rearrange,
++        kv_cache=(
++            torch.zeros((num_slots, 3, conv_dim), dtype=torch.bfloat16),
++            torch.zeros((num_slots, hv, d, d), dtype=torch.float32),
++        ),
++    )
++
++
++def _run_forward_core_scenario(
++    monkeypatch,
++    *,
++    mode: str,
++    num_decodes: int = 0,
++    prefill_tokens: int = 16,
++    prefill_slot: int | None = None,
++    pcp_world_size: int = 1,
++    has_checkpoint: bool = False,
++    use_recoverssm: bool = False,
++    has_spec_decode: bool = False,
++):
++    from vllm.v1.attention.backends.gdn_attn import GDNAttentionMetadata
++
++    import vllm_ascend.attention.gdn as gdn_mod
++    from vllm_ascend.attention.gdn_attn_builder import (
++        GDNCausalConv1dMetadata,
++        GDNDecodeMetadata,
++        GDNPrefillMetadata,
++        GDNSpecCausalConv1dMetadata,
++        GDNSpecDecodeMetadata,
++    )
++
++    monkeypatch.setenv("VLLM_ASCEND_GDN_PREFILL_BACKEND", mode)
++    monkeypatch.setattr(flashqla_gdn, "_get_initialized_ascend_config", lambda: None)
++
++    hk, hv, d = 8, 16, 128
++    layer = _make_forward_core_layer(hk=hk, hv=hv, d=d, num_slots=5)
++    layer.use_gdn_recoverssm = use_recoverssm
++    if use_recoverssm:
++        layer.kv_cache = (*layer.kv_cache, torch.zeros((5, 2, hv, d), dtype=torch.bfloat16))
++
++    num_spec_tokens = 2 if has_spec_decode else 0
++    num_non_spec_tokens = num_decodes + prefill_tokens
++    total_tokens = num_spec_tokens + num_non_spec_tokens
++    conv_dim = 2 * hk * d + hv * d
++
++    mixed_qkv = torch.randn((total_tokens, conv_dim), dtype=torch.bfloat16)
++    b = torch.randn((total_tokens, hv), dtype=torch.bfloat16)
++    a = torch.randn((total_tokens, hv), dtype=torch.bfloat16)
++    core_attn_out = torch.zeros((total_tokens, hv, d), dtype=torch.bfloat16)
++
++    decode_slots = list(range(1, num_decodes + 1))
++    pf_slot = prefill_slot if prefill_slot is not None else (num_decodes + 1)
++    non_spec_starts = [0] + list(range(1, num_decodes + 1)) + [num_non_spec_tokens]
++    non_spec_states = decode_slots + [pf_slot]
++    meta = GDNAttentionMetadata(
++        num_prefills=1,
++        num_prefill_tokens=prefill_tokens,
++        num_decodes=num_decodes,
++        num_decode_tokens=num_decodes,
++        num_spec_decodes=1 if has_spec_decode else 0,
++        num_spec_decode_tokens=num_spec_tokens,
++        num_actual_tokens=total_tokens,
++        non_spec_query_start_loc=torch.tensor(non_spec_starts, dtype=torch.int32),
++        non_spec_state_indices_tensor=torch.tensor(non_spec_states, dtype=torch.int32),
++        spec_sequence_masks=torch.tensor([True, False]) if has_spec_decode else None,
++        spec_token_indx=torch.arange(num_spec_tokens, dtype=torch.int64) if has_spec_decode else None,
++        non_spec_token_indx=torch.arange(num_spec_tokens, total_tokens, dtype=torch.int64) if has_spec_decode else None,
++        spec_state_indices_tensor=torch.tensor([[4, 4]], dtype=torch.int32) if has_spec_decode else None,
++    )
++    meta.prefill_query_start_loc = torch.tensor([0, prefill_tokens], dtype=torch.int32)
++    meta.prefill_state_indices = torch.tensor([pf_slot], dtype=torch.int64)
++    meta.prefill_has_initial_state = torch.tensor([True])
++    meta.checkpoint = SimpleNamespace(checkpoint_offsets=torch.tensor([0, prefill_tokens])) if has_checkpoint else None
++    meta.non_spec_prefill_metadata = GDNPrefillMetadata(
++        causal_conv1d=GDNCausalConv1dMetadata(
++            query_start_loc=torch.tensor(non_spec_starts, dtype=torch.int32),
++            cache_indices=torch.tensor(non_spec_states, dtype=torch.int32),
++            initial_state_mode=torch.ones(num_decodes + 1, dtype=torch.int32),
++        ),
++        chunk=_valid_chunk_meta(prefill_tokens),
++    )
++    if num_decodes > 0:
++        meta.non_spec_decode_metadata = GDNDecodeMetadata(
++            causal_conv1d=GDNCausalConv1dMetadata(
++                query_start_loc=torch.tensor(list(range(num_decodes + 1)), dtype=torch.int32),
++                cache_indices=torch.tensor(decode_slots, dtype=torch.int32),
++                initial_state_mode=None,
++            ),
++            actual_seq_lengths=torch.arange(num_decodes + 1, dtype=torch.int32),
++        )
++    if has_spec_decode:
++        meta.spec_decode_metadata = GDNSpecDecodeMetadata(
++            spec_causal_conv1d=GDNSpecCausalConv1dMetadata(
++                query_start_loc=torch.tensor([0, num_spec_tokens], dtype=torch.int32),
++                cache_indices=torch.tensor([4], dtype=torch.int32),
++                num_accepted_tokens=torch.tensor([1], dtype=torch.int32),
++            ),
++            actual_seq_lengths=torch.tensor([0, num_spec_tokens], dtype=torch.int32),
++            use_upstream_conv=False,
++            use_upstream_recurrent=False,
++            use_native_2d_state_indices=True,
++        )
++
++    plan_calls = []
++    orig_plan = flashqla_gdn.plan_flashqla_prefill
++
++    def _plan_with_npu_device(**kw):
++        plan_calls.append(dict(kw))
++        kw["device_type"] = "npu"
++        return orig_plan(**kw)
++
++    conv_fn_write_slots = []
++    conv_upd_write_slots = []
++
++    def _fake_conv_fn(x, *a_args, **kw):
++        idx = kw["cache_indices"].tolist()
++        conv_fn_write_slots.append(idx)
++        for slot in idx:
++            kw["conv_states"][slot].fill_(3.0)
++        return x
++
++    def _fake_conv_upd(x, conv_states, *a_args, **kw):
++        idx = kw["conv_state_indices"].tolist()
++        conv_upd_write_slots.append(idx)
++        for slot in idx:
++            conv_states[slot].fill_(4.0)
++        return kw["out"].copy_(x)
++
++    conv_fn_mock = Mock(side_effect=_fake_conv_fn)
++    conv_upd_mock = Mock(side_effect=_fake_conv_upd)
++    gating_mock = Mock(
++        side_effect=lambda A_log, a_in, b_in, dt_bias, **kw: (
++            torch.zeros((1, a_in.shape[0], hv), dtype=torch.float32),
++            torch.zeros((1, b_in.shape[0], hv), dtype=torch.float32),
++        )
++    )
++    packed_calls = []
++
++    def _fake_packed_exec(mixed_qkv_in, g, beta, **kw):
++        packed_calls.append((mixed_qkv_in, kw))
++        return (
++            torch.zeros((1, mixed_qkv_in.shape[0], hv, d), dtype=torch.bfloat16),
++            torch.full((1, hv, d, d), 1.0, dtype=torch.float32),
++        )
++
++    fake_fq_pkg = SimpleNamespace(
++        select_gdn_backend=MagicMock(return_value=SimpleNamespace(backend="flashqla", reason="mock_a3")),
++        execute_flashqla_prefill_packed=MagicMock(side_effect=_fake_packed_exec),
++    )
++    fla_op_mock = Mock(name="fla_op")
++    fla_prefill_mock = Mock(
++        side_effect=lambda **kw: (
++            torch.zeros((1, prefill_tokens, hv, d), dtype=torch.bfloat16),
++            torch.full((1, hv, d, d), 5.0, dtype=torch.float32),
++        )
++    )
++    ckpt_prefill_mock = Mock(
++        side_effect=lambda *a_args, **kw: (
++            torch.zeros((1, prefill_tokens, hv, d), dtype=torch.bfloat16),
++            torch.full((1, hv, d, d), 6.0, dtype=torch.float32),
++        )
++    )
++
++    def _fake_recurrent(q, k, v, ssm_st, *a_args, **kw):
++        indices = kw["ssm_state_indices"].reshape(-1).tolist()
++        for slot in indices:
++            ssm_st[slot].fill_(2.0)
++        return torch.zeros_like(v)
++
++    recurrent_mock = Mock(side_effect=_fake_recurrent)
++    recoverssm_mock = Mock(
++        side_effect=lambda *a_args, **kw: torch.zeros((1, num_spec_tokens, hv, d), dtype=torch.bfloat16)
++    )
++    gather_mock = Mock(side_effect=lambda st, idx, has_init, **kw: st[idx].clone())
++    chunk_fallback_mock = Mock(
++        side_effect=lambda **kw: (
++            torch.zeros((1, prefill_tokens, hv, d), dtype=torch.bfloat16),
++            torch.full((1, hv, d, d), 7.0, dtype=torch.float32),
++        )
++    )
++
++    def _real_scatter(ssm_st, indices, values):
++        ssm_st[indices] = values
++
++    scatter_mock = Mock(side_effect=_real_scatter)
++    pcp_group = SimpleNamespace(
++        world_size=pcp_world_size,
++        rank_in_group=0,
++        all_gather=lambda x, dim: torch.cat([x] * pcp_world_size, dim=dim),
++    )
++    hw_profile = SimpleNamespace(supports=lambda cap: cap.name == "FLA_GDN_PREFILL")
++
++    with ExitStack() as stack:
++        stack.enter_context(
++            patch.object(
++                gdn_mod,
++                "get_forward_context",
++                return_value=SimpleNamespace(attn_metadata={layer.prefix: meta}),
++            )
++        )
++        stack.enter_context(patch.object(gdn_mod, "plan_flashqla_prefill", side_effect=_plan_with_npu_device))
++        stack.enter_context(patch.object(flashqla_gdn, "_import_flashqla", return_value=fake_fq_pkg))
++        stack.enter_context(patch.object(gdn_mod, "get_pcp_group", return_value=pcp_group))
++        stack.enter_context(
++            patch.object(
++                gdn_mod,
++                "_get_packed_conv_weights",
++                return_value=torch.zeros((4, conv_dim), dtype=torch.bfloat16),
++            )
++        )
++        stack.enter_context(patch.object(gdn_mod, "causal_conv1d_fn", conv_fn_mock))
++        stack.enter_context(patch.object(gdn_mod, "causal_conv1d_update", conv_upd_mock))
++        stack.enter_context(patch.object(gdn_mod, "_supports_fused_recurrent_gdn", return_value=True))
++        stack.enter_context(patch.object(gdn_mod, "recurrent_gated_delta_rule", recurrent_mock))
++        stack.enter_context(patch.object(gdn_mod, "gdn_recoverssm_verify", recoverssm_mock))
++        stack.enter_context(patch.object(gdn_mod, "run_gdn_checkpoint_prefill", ckpt_prefill_mock))
++        stack.enter_context(patch.object(gdn_mod, "gather_ssm_states", gather_mock))
++        stack.enter_context(patch.object(gdn_mod, "chunk_gated_delta_rule", chunk_fallback_mock))
++        stack.enter_context(patch.object(gdn_mod, "scatter_ssm_states_", scatter_mock))
++        stack.enter_context(patch.object(gdn_mod, "_get_fla_gdn_prefill_op", return_value=fla_op_mock))
++        stack.enter_context(patch.object(gdn_mod, "get_current_hardware_profile", return_value=hw_profile))
++        stack.enter_context(patch.object(gdn_mod, "clear_ssm_states"))
++        stack.enter_context(patch.object(gdn_mod, "maybe_save_kv_layer_to_connector"))
++        stack.enter_context(patch.object(gdn_mod.DeviceOperator, "fused_gdn_gating", gating_mock))
++        stack.enter_context(patch.object(gdn_mod.DeviceOperator, "fla_gdn_prefill", fla_prefill_mock))
++        stack.enter_context(
++            patch.object(
++                gdn_mod,
++                "_split_head_first_conv_output",
++                side_effect=lambda x, nhk, nhv: (
++                    torch.zeros((1, nhk, x.shape[0], d), dtype=torch.bfloat16),
++                    torch.zeros((1, nhk, x.shape[0], d), dtype=torch.bfloat16),
++                    torch.zeros((1, nhv, x.shape[0], d), dtype=torch.bfloat16),
++                ),
++            )
++        )
++        gdn_mod.AscendGatedDeltaNetAttention._forward_core(layer, mixed_qkv, b, a, core_attn_out)
++
++    return SimpleNamespace(
++        mixed_qkv=mixed_qkv,
++        conv_state=layer.kv_cache[0],
++        ssm_state=layer.kv_cache[1],
++        conv_fn_write_slots=conv_fn_write_slots,
++        conv_upd_write_slots=conv_upd_write_slots,
++        plan_calls=plan_calls,
++        conv_fn=conv_fn_mock,
++        conv_upd=conv_upd_mock,
++        packed_calls=packed_calls,
++        fla_prefill=fla_prefill_mock,
++        chunk_fallback=chunk_fallback_mock,
++        recurrent=recurrent_mock,
++        scatter=scatter_mock,
++    )
++
++
++def test_forward_core_pure_prefill_zero_copy_and_exact_slot_write(monkeypatch):
++    """Pure prefill writes ONLY prefill slot (2) in conv_state & ssm_state; untouched slots stay 0."""
++    res = _run_forward_core_scenario(monkeypatch, mode="flashqla", num_decodes=0, prefill_tokens=16, prefill_slot=2)
++    assert len(res.plan_calls) == 1
++    assert res.conv_fn.call_count == 1
++    assert res.conv_fn.call_args.kwargs["head_num"] == 0
++    assert res.conv_fn_write_slots == [[2]]
++    assert len(res.packed_calls) == 1
++    passed_mixed, passed_kw = res.packed_calls[0]
++    assert passed_mixed.data_ptr() == res.mixed_qkv.data_ptr()
++    assert passed_kw["require_zero_copy"] is True
++    assert passed_kw["use_wy_cp"] is False
++    assert res.fla_prefill.call_count == 0
++    assert res.scatter.call_count == 1
++    # Exact per-slot state verification: slot 2 written, slots 0/1/3/4 strictly untouched
++    assert torch.all(res.conv_state[2] == 3.0)
++    assert torch.all(res.ssm_state[2] == 1.0)
++    for untouched in (0, 1, 3, 4):
++        assert torch.all(res.conv_state[untouched] == 0.0)
++        assert torch.all(res.ssm_state[untouched] == 0.0)
++
++
++def test_forward_core_mixed_decode_prefill_disjoint_slot_writes(monkeypatch):
++    """Mixed decode+prefill writes decode slots [1, 2] and prefill slot [3] disjointly once each."""
++    res = _run_forward_core_scenario(monkeypatch, mode="flashqla", num_decodes=2, prefill_tokens=16, prefill_slot=3)
++    assert res.conv_upd.call_count == 1
++    assert res.conv_upd.call_args.args[0].shape[0] == 2
++    assert res.conv_upd_write_slots == [[1, 2]]
++    assert res.conv_fn.call_count == 1
++    assert res.conv_fn.call_args.args[0].shape[0] == 16
++    assert res.conv_fn.call_args.kwargs["head_num"] == 0
++    assert res.conv_fn_write_slots == [[3]]
++    assert res.recurrent.call_count == 1
++    assert len(res.packed_calls) == 1
++    assert res.packed_calls[0][0].shape[0] == 16
++    assert res.fla_prefill.call_count == 0
++    assert res.scatter.call_count == 1
++    # Exact per-slot write isolation across decode [1, 2], prefill [3], and untouched [0, 4]
++    assert torch.all(res.conv_state[1] == 4.0) and torch.all(res.conv_state[2] == 4.0)
++    assert torch.all(res.conv_state[3] == 3.0)
++    assert torch.all(res.ssm_state[1] == 2.0) and torch.all(res.ssm_state[2] == 2.0)
++    assert torch.all(res.ssm_state[3] == 1.0)
++    for untouched in (0, 4):
++        assert torch.all(res.conv_state[untouched] == 0.0)
++        assert torch.all(res.ssm_state[untouched] == 0.0)
++
++
++@pytest.mark.parametrize(
++    "scenario_kw,expect_head_num",
++    [
++        ({"mode": "fla"}, 32),
++        ({"mode": "flashqla", "has_checkpoint": True}, 32),
++        ({"mode": "flashqla", "pcp_world_size": 2}, 32),
++        ({"mode": "flashqla", "has_spec_decode": True}, 32),
++        ({"mode": "flashqla", "has_spec_decode": True, "use_recoverssm": True}, 32),
++    ],
++)
++def test_forward_core_mutual_exclusion_falls_back_to_upstream_bnsd(monkeypatch, scenario_kw, expect_head_num):
++    """Whenever mode='fla' or any mutually exclusive feature is active, FlashQLA declines pre-conv1d."""
++    res = _run_forward_core_scenario(monkeypatch, num_decodes=0, prefill_tokens=16, prefill_slot=2, **scenario_kw)
++    assert res.conv_fn.call_count == 1
++    assert res.conv_fn.call_args.kwargs["head_num"] == expect_head_num
++    assert len(res.packed_calls) == 0
++    if scenario_kw.get("pcp_world_size", 1) > 1:
++        assert res.chunk_fallback.call_count == 1
++        assert res.fla_prefill.call_count == 0
++        assert torch.all(res.ssm_state[2] == 7.0)
++    else:
++        assert res.fla_prefill.call_count == 1
++        assert res.chunk_fallback.call_count == 0
++        assert res.scatter.call_count == 1
++        assert torch.all(res.ssm_state[2] == 5.0)
++    assert torch.all(res.ssm_state[0] == 0.0)
+diff --git a/vllm_ascend/ascend_config.py b/vllm_ascend/ascend_config.py
+index f2be2f7..9b444b9 100644
+--- a/vllm_ascend/ascend_config.py
++++ b/vllm_ascend/ascend_config.py
+@@ -932,6 +932,9 @@ class AscendConfig:
+     # This switches the prefill recurrence; keep opt-in until cold/cache-hit
+     # numerical equivalence and performance are qualified on supported NPUs.
+     gdn_internal_prefill_checkpoints: bool = False
++    # Resolved from additional_config.gdn_prefill_backend (None defers to
++    # VLLM_ASCEND_GDN_PREFILL_BACKEND, which defaults to 'fla').
++    gdn_prefill_backend: str | None = None
+     enable_shared_expert_dp: bool = False
+     enable_sp_by_pass: bool = False
+     enable_sparse_sfa_turboquant: bool = False
+@@ -2291,17 +2294,40 @@ def init_ascend_config(vllm_config: VllmConfig) -> AscendConfig:
+     # CUDA-only values (flashinfer/cutedsl for GDN, flashkda for KDA) have no
+     # kernel on Ascend. Strip the keys here so extra="forbid" does not reject
+     # them as typos, and warn only when the user requested an unsupported value.
++    # Keep KDA prefill backend validation strictly unchanged.
+     _TRITON_COMPATIBLE_VALUES = ("auto", "triton")
+-    for _prefill_key in ("gdn_prefill_backend", "kda_prefill_backend"):
+-        _prefill_value = additional_config.get(_prefill_key)
+-        if _prefill_value is not None and str(_prefill_value).strip().lower() not in _TRITON_COMPATIBLE_VALUES:
++    _kda_value = additional_config.get("kda_prefill_backend")
++    if _kda_value is not None and str(_kda_value).strip().lower() not in _TRITON_COMPATIBLE_VALUES:
++        logger.warning_once(
++            "Ascend does not support %s=%r; only the 'triton' value is "
++            "available on Ascend for GDN/KDA prefill (FLA kernels run via "
++            "triton-ascend). The option is ignored.",
++            "kda_prefill_backend",
++            _kda_value,
++        )
++    # Preserve backward compatibility for additional_config.gdn_prefill_backend:
++    # existing values ('auto', 'triton', 'fla') stay on the default upstream
++    # FLA path. FlashQLA requires explicit opt-in ('flashqla' or 'flashqla_auto')
++    # or setting VLLM_ASCEND_GDN_PREFILL_BACKEND explicitly.
++    _GDN_COMPATIBLE_VALUES = ("auto", "triton", "fla", "flashqla", "flashqla_auto")
++    _raw_gdn_prefill_backend = additional_config.get("gdn_prefill_backend")
++    resolved_gdn_prefill_backend: str | None = None
++    if _raw_gdn_prefill_backend is not None:
++        _norm_gdn = str(_raw_gdn_prefill_backend).strip().lower()
++        if _norm_gdn in ("auto", "triton", "fla"):
++            resolved_gdn_prefill_backend = "fla"
++        elif _norm_gdn == "flashqla_auto":
++            resolved_gdn_prefill_backend = "flashqla_auto"
++        elif _norm_gdn == "flashqla":
++            resolved_gdn_prefill_backend = "flashqla"
++        else:
+             logger.warning_once(
+-                "Ascend does not support %s=%r; only the 'triton' value is "
+-                "available on Ascend for GDN/KDA prefill (FLA kernels run via "
+-                "triton-ascend). The option is ignored.",
+-                _prefill_key,
+-                _prefill_value,
++                "Ascend does not support gdn_prefill_backend=%r; supported "
++                "values are 'auto', 'triton', 'fla', 'flashqla', and "
++                "'flashqla_auto'. Falling back to 'fla'.",
++                _raw_gdn_prefill_backend,
+             )
++            resolved_gdn_prefill_backend = "fla"
+ 
+     refresh = validate_additional_config_bool(additional_config.get("refresh", False), "additional_config.refresh")
+     raw_rl_config = additional_config.get("rl_config", {})
+@@ -2418,6 +2444,7 @@ def init_ascend_config(vllm_config: VllmConfig) -> AscendConfig:
+         eplb_config=eplb_config,
+         kvpp_config=kvpp_config,
+         dump_config_path=dump_config_path,
++        gdn_prefill_backend=resolved_gdn_prefill_backend,
+         runtime_config_path=runtime_boot.path,
+         runtime_config_hot_reload=runtime_boot.hot_reload,
+         runtime_config=runtime_boot.runtime_config,
+diff --git a/vllm_ascend/attention/gdn.py b/vllm_ascend/attention/gdn.py
+index f5d1ecf..ada5aab 100644
+--- a/vllm_ascend/attention/gdn.py
++++ b/vllm_ascend/attention/gdn.py
+@@ -54,6 +54,7 @@ from vllm_ascend.device.hardware_profile import (
+     get_current_hardware_profile,
+ )
+ from vllm_ascend.ops.gdn_checkpoint import ensure_gdn_checkpoint_workspace, run_gdn_checkpoint_prefill
++from vllm_ascend.ops.flashqla_gdn import flashqla_gdn_prefill_packed, plan_flashqla_prefill
+ from vllm_ascend.ops.tilelang.gdn_recoverssm_adapter import gdn_recoverssm_verify, uses_tilelang_gdn_recovery
+ from vllm_ascend.ops.triton.fla.chunk import chunk_gated_delta_rule
+ from vllm_ascend.ops.triton.fla.fused_gdn_prepare import fused_gdn_prepare as fla_fused_gdn_prepare
+@@ -841,10 +842,62 @@ class AscendGatedDeltaNetAttention(GatedDeltaNetAttention):
+             # Keep the pre-convolution input alive for export; FLA writes a separate output.
+             raw_prefill_qkv = mixed_qkv_non_spec[attn_metadata.num_decode_tokens :]
+ 
++        # A head-sharded layer already sees every request in causal order.
++        pcp_world_size = get_pcp_group().world_size
++        exchange_conv_state = pcp_world_size > 1 and not head_sharded_pcp
++        split_conv = (
++            not has_spec_decode
++            and attn_metadata.num_prefills > 0
++            and attn_metadata.num_decodes > 0
++            and not exchange_conv_state
++        )
++
++        # Plan optional FlashQLA-NPU prefill before causal_conv1d_fn so BSND
++        # FlashQLA uses flat conv1d (head_num=0) while FLA-NPU retains BNSD.
++        # All mutual-exclusion checks run before any conv/ssm state mutation.
++        use_checkpoint_prefill_early = (
++            checkpoint is not None
++            or (getattr(self, "_ascend_internal_checkpoint_enabled", False) and self._exports_checkpoints)
++        )
++        prefill_chunk_meta = (
++            attn_metadata.non_spec_prefill_metadata.chunk
++            if attn_metadata.num_prefills > 0 and attn_metadata.non_spec_prefill_metadata is not None
++            else None
++        )
++        prefill_tokens = (
++            (
++                mixed_qkv_non_spec.shape[0]
++                - (attn_metadata.num_decode_tokens if split_conv else 0)
++            )
++            if (attn_metadata.num_prefills > 0 and mixed_qkv_non_spec is not None)
++            else 0
++        )
++        can_use_bnsd_conv = self.head_k_dim == self.head_v_dim and self.head_k_dim % 16 == 0
++        flashqla_decision = (
++            plan_flashqla_prefill(
++                num_k_heads=self.num_k_heads // self.tp_size,
++                num_v_heads=self.num_v_heads // self.tp_size,
++                head_k_dim=self.head_k_dim,
++                head_v_dim=self.head_v_dim,
++                total_tokens=prefill_tokens,
++                prebuilt_meta=prefill_chunk_meta,
++                dtype=mixed_qkv_non_spec.dtype,
++                device_type=mixed_qkv_non_spec.device.type,
++                can_use_bnsd_conv=can_use_bnsd_conv,
++                has_spec_decode=has_spec_decode,
++                use_recoverssm=use_recoverssm,
++                use_checkpoint_prefill=use_checkpoint_prefill_early,
++                pcp_world_size=pcp_world_size,
++                mixed_decode_prefill_unsplit=(attn_metadata.num_decodes > 0 and not split_conv),
++            )
++            if (attn_metadata.num_prefills > 0 and mixed_qkv_non_spec is not None)
++            else None
++        )
++
+         # FLA's head-first convolution requires one common Q/K/V head width.
+-        # Other models retain the existing flat-output path.
++        # FlashQLA natively consumes flat BSND mixed_qkv, so keep head_num=0 when selected.
+         conv_head_num = 0
+-        if self.head_k_dim == self.head_v_dim and self.head_k_dim % 16 == 0:
++        if flashqla_decision is None and can_use_bnsd_conv:
+             conv_head_num = (2 * self.num_k_heads + self.num_v_heads) // self.tp_size
+ 
+         # 1.1: Process the multi-query part
+@@ -872,14 +925,6 @@ class AscendGatedDeltaNetAttention(GatedDeltaNetAttention):
+             )
+             mixed_qkv_spec = output_spec
+ 
+-        # A head-sharded layer already sees every request in causal order.
+-        exchange_conv_state = get_pcp_group().world_size > 1 and not head_sharded_pcp
+-        split_conv = (
+-            not has_spec_decode
+-            and attn_metadata.num_prefills > 0
+-            and attn_metadata.num_decodes > 0
+-            and not exchange_conv_state
+-        )
+         decode_conv_qkv = None
+ 
+         # 1.2: Process the remaining part
+@@ -1024,6 +1069,11 @@ class AscendGatedDeltaNetAttention(GatedDeltaNetAttention):
+                 self.head_v_dim,
+                 allow_strided=fuse_recurrent,
+             )
++        elif flashqla_decision is not None and mixed_qkv_non_spec is not None:
++            # FlashQLA packed zero-copy path consumes flat mixed_qkv_non_spec directly.
++            # Mutual-exclusion planning above guarantees decode is either absent or
++            # already split into decode_conv_qkv via split_conv=True.
++            query_non_spec = key_non_spec = value_non_spec = None
+         else:
+             query_non_spec, key_non_spec, value_non_spec = self.rearrange_mixed_qkv(mixed_qkv_non_spec)
+ 
+@@ -1217,8 +1267,9 @@ class AscendGatedDeltaNetAttention(GatedDeltaNetAttention):
+             use_checkpoint_prefill = (
+                 getattr(self, "_ascend_internal_checkpoint_enabled", False) and self._exports_checkpoints
+             )
++            _prefill_qkv_ref = query_non_spec if query_non_spec is not None else mixed_qkv_non_spec
+             supports_fused_prefill = (
+-                query_non_spec.dtype == torch.bfloat16
++                _prefill_qkv_ref.dtype == torch.bfloat16
+                 and not use_checkpoint_prefill
+                 and (head_sharded_pcp or get_pcp_group().world_size == 1)
+             )
+@@ -1226,8 +1277,10 @@ class AscendGatedDeltaNetAttention(GatedDeltaNetAttention):
+                 HardwareCapability.FLA_GDN_PREFILL
+             )
+             fla_gdn_prefill_op = _get_fla_gdn_prefill_op() if use_fla_gdn_prefill else None
+-            use_chunk32 = fla_gdn_prefill_op is not None and get_current_hardware_profile().supports(
+-                HardwareCapability.FLA_GDN_PREFILL_CHUNK32
++            use_chunk32 = (
++                flashqla_decision is None
++                and fla_gdn_prefill_op is not None
++                and get_current_hardware_profile().supports(HardwareCapability.FLA_GDN_PREFILL_CHUNK32)
+             )
+             if not use_chunk32 and (use_recoverssm or (split_non_spec and not fuse_recurrent)):
+                 # RecoverSSM already prepared the non-spec gates. Without spec
+@@ -1249,9 +1302,10 @@ class AscendGatedDeltaNetAttention(GatedDeltaNetAttention):
+             # dispatch on the Triton-compatible path even when its availability
+             # probe was cached globally.
+             use_fused_chunk = (
+-                fla_gdn_prefill_op is None
++                flashqla_decision is None
++                and fla_gdn_prefill_op is None
+                 and supports_fused_prefill
+-                and query_non_spec.device.type != "cpu"
++                and _prefill_qkv_ref.device.type != "cpu"
+                 and AscendGatedDeltaNetAttention._probe_fused_chunk()
+             )
+             # Keep the same numerical recurrence on cold requests and
+@@ -1270,6 +1324,31 @@ class AscendGatedDeltaNetAttention(GatedDeltaNetAttention):
+                     initial_state,
+                 )
+                 scatter_ssm_states_(ssm_state, prefill_state_indices, last_recurrent_state.to(ssm_state.dtype))
++            elif flashqla_decision is not None and supports_fused_prefill:
++                assert mixed_qkv_non_spec is not None
++                initial_state = gather_ssm_states(
++                    ssm_state,
++                    prefill_state_indices,
++                    prefill_has_initial_state,
++                )
++                (core_attn_out_non_spec, last_recurrent_state) = flashqla_gdn_prefill_packed(
++                    mixed_qkv=mixed_qkv_non_spec,
++                    num_k_heads=self.num_k_heads // self.tp_size,
++                    num_v_heads=self.num_v_heads // self.tp_size,
++                    head_k_dim=self.head_k_dim,
++                    head_v_dim=self.head_v_dim,
++                    g=g_non_spec,
++                    beta=beta_non_spec,
++                    initial_state=initial_state,
++                    scale=self.head_k_dim**-0.5,
++                    prebuilt_meta=attn_metadata.non_spec_prefill_metadata.chunk,
++                    decision=flashqla_decision,
++                )
++                scatter_ssm_states_(
++                    ssm_state,
++                    prefill_state_indices,
++                    last_recurrent_state.to(ssm_state.dtype).contiguous(),
++                )
+             elif fla_gdn_prefill_op is not None:
+                 initial_state = gather_ssm_states(
+                     ssm_state,
+diff --git a/vllm_ascend/envs.py b/vllm_ascend/envs.py
+index a81b8b7..e20492c 100644
+--- a/vllm_ascend/envs.py
++++ b/vllm_ascend/envs.py
+@@ -90,6 +90,8 @@ env_variables: dict[str, Callable[[], Any]] = {
+     # Control the aclrtMemcpyBatchAsync compile path for KV cache offloading.
+     # "1": force enable, "0": force disable, None: auto-detect from CANN headers.
+     "VLLM_ASCEND_ENABLE_BATCH_MEMCPY": lambda: os.getenv("VLLM_ASCEND_ENABLE_BATCH_MEMCPY", None),
++    # Optional GDN prefill backend on Ascend: "fla" (default), "flashqla", "flashqla_auto", or "auto".
++    "VLLM_ASCEND_GDN_PREFILL_BACKEND": lambda: os.getenv("VLLM_ASCEND_GDN_PREFILL_BACKEND", "fla"),
+ }
+ 
+ # end-env-vars-definition
+diff --git a/vllm_ascend/ops/flashqla_gdn.py b/vllm_ascend/ops/flashqla_gdn.py
+new file mode 100644
+index 0000000..3671c16
+--- /dev/null
++++ b/vllm_ascend/ops/flashqla_gdn.py
+@@ -0,0 +1,233 @@
++# SPDX-License-Identifier: Apache-2.0
++# SPDX-FileCopyrightText: Copyright contributors to the vLLM project
++
++"""Optional FlashQLA-NPU GDN Prefill adapter for vLLM-Ascend.
++
++Default behavior is strictly unchanged: when neither
++``additional_config["gdn_prefill_backend"]`` nor
++``VLLM_ASCEND_GDN_PREFILL_BACKEND`` selects ``"flashqla"`` or ``"auto"``,
++this adapter returns ``None`` immediately without importing ``flashqla``.
++
++All backend eligibility and mutual-exclusion checks (RecoverSSM, PCP, MTP /
++speculative decode, prefix-cache checkpoint prefill, unsplit mixed
++decode-prefill, dtype/device/graph capture) run *before* ``causal_conv1d_fn``
++so ``conv_state`` and ``ssm_state`` are mutated at most once per step and
++``causal_conv1d_fn`` emits flat BSND (``head_num=0``) only when FlashQLA is
++guaranteed to execute.
++"""
++
++from __future__ import annotations
++
++from functools import lru_cache
++from typing import Any
++
++import torch
++from vllm.logger import logger
++
++import vllm_ascend.envs as envs
++
++_LOGGED_FLASHQLA_ACTIVE = False
++_SUPPORTED_MODES = ("fla", "flashqla", "auto")
++
++
++@lru_cache(maxsize=1)
++def _import_flashqla():
++    try:
++        import flashqla
++
++        return flashqla
++    except Exception as exc:
++        logger.warning_once(
++            "FlashQLA-NPU backend requested but `flashqla` package could not be "
++            "imported (%s); falling back to FLA-NPU.",
++            exc,
++        )
++        return None
++
++
++def _normalize_mode(raw: Any, *, source: str, allow_auto_opt_in: bool = True) -> str:
++    if raw is None:
++        return "fla"
++    mode = str(raw).strip().lower()
++    if mode in ("", "default", "triton", "fla"):
++        return "fla"
++    if mode == "flashqla":
++        return "flashqla"
++    if mode == "flashqla_auto":
++        return "auto"
++    if mode == "auto":
++        # Preserve backward compatibility for additional_config["gdn_prefill_backend"]="auto"
++        # unless explicitly enabled via flashqla_auto or VLLM_ASCEND_GDN_PREFILL_BACKEND=auto.
++        return "auto" if allow_auto_opt_in else "fla"
++    logger.warning_once(
++        "Unsupported GDN prefill backend %r from %s; supported values are "
++        "'fla', 'triton', 'flashqla', 'flashqla_auto', and 'auto'. Falling back to 'fla'.",
++        raw,
++        source,
++    )
++    return "fla"
++
++
++def _get_initialized_ascend_config() -> Any | None:
++    try:
++        from vllm_ascend.ascend_config import _ASCEND_CONFIG
++
++        return _ASCEND_CONFIG
++    except Exception:
++        return None
++
++
++def get_gdn_prefill_backend_mode(ascend_config: Any | None = None) -> str:
++    """Resolve effective GDN prefill backend mode: ``fla`` (default), ``flashqla``, or ``auto``.
++
++    Precedence:
++      1. ``ascend_config.gdn_prefill_backend`` (from ``additional_config``) when explicitly set.
++      2. ``VLLM_ASCEND_GDN_PREFILL_BACKEND`` environment variable.
++      3. Default ``"fla"``.
++    """
++    cfg = ascend_config if ascend_config is not None else _get_initialized_ascend_config()
++    cfg_val = getattr(cfg, "gdn_prefill_backend", None) if cfg is not None else None
++    if cfg_val is not None:
++        return _normalize_mode(
++            cfg_val,
++            source="additional_config.gdn_prefill_backend",
++            allow_auto_opt_in=False,
++        )
++    return _normalize_mode(
++        envs.VLLM_ASCEND_GDN_PREFILL_BACKEND,
++        source="VLLM_ASCEND_GDN_PREFILL_BACKEND",
++    )
++
++
++def plan_flashqla_prefill(
++    *,
++    num_k_heads: int,
++    num_v_heads: int,
++    head_k_dim: int,
++    head_v_dim: int,
++    total_tokens: int,
++    prebuilt_meta: Any,
++    dtype: torch.dtype,
++    device_type: str,
++    can_use_bnsd_conv: bool,
++    has_spec_decode: bool = False,
++    use_recoverssm: bool = False,
++    use_checkpoint_prefill: bool = False,
++    pcp_world_size: int = 1,
++    mixed_decode_prefill_unsplit: bool = False,
++    ascend_config: Any | None = None,
++) -> Any | None:
++    """Plan FlashQLA vs FLA-NPU before ``causal_conv1d_fn``.
++
++    Returns a ``flashqla.DispatchDecision`` if FlashQLA should execute this
++    prefill step (zero-copy packed BSND), or ``None`` to retain the untouched
++    upstream FLA-NPU / fallback path.
++    """
++    mode = get_gdn_prefill_backend_mode(ascend_config=ascend_config)
++    if mode == "fla":
++        return None
++
++    # Explicit mutual exclusion with features that own conv/state layout or
++    # chunk recurrence semantics (checked prior to any state mutation).
++    if (
++        total_tokens <= 0
++        or prebuilt_meta is None
++        or dtype != torch.bfloat16
++        or device_type != "npu"
++        or has_spec_decode
++        or use_recoverssm
++        or use_checkpoint_prefill
++        or pcp_world_size > 1
++        or mixed_decode_prefill_unsplit
++    ):
++        return None
++
++    fq = _import_flashqla()
++    if fq is None:
++        return None
++
++    # Restrict to verified Atlas A3 (Ascend910_9382); explicitly reject Ascend910B / A2 / 950 / 310P.
++    get_soc = getattr(fq, "get_npu_device_name", None)
++    if callable(get_soc):
++        soc_name = get_soc()
++        if not soc_name or not str(soc_name).startswith("Ascend910_9382"):
++            return None
++    soc_check = getattr(fq, "is_supported_ascend_soc", None)
++    if callable(soc_check) and not soc_check():
++        return None
++
++    cu_host = (
++        prebuilt_meta.cu_seqlens_kern
++        if getattr(prebuilt_meta, "keep_meta", None) is not None
++        else getattr(prebuilt_meta, "cu_seqlens_host", None)
++    )
++    num_seqs = max(0, len(cu_host) - 1) if cu_host is not None else 1
++
++    decision = fq.select_gdn_backend(
++        num_k_heads=num_k_heads,
++        num_v_heads=num_v_heads,
++        head_k_dim=head_k_dim,
++        head_v_dim=head_v_dim,
++        total_tokens=total_tokens,
++        num_seqs=num_seqs,
++        dtype=dtype,
++        device_type=device_type,
++        mode=mode,
++        input_layout="BNSD" if can_use_bnsd_conv else "BSND",
++        has_prepared_meta=(cu_host is not None),
++        can_use_bnsd_conv=can_use_bnsd_conv,
++        allow_graph_capture=False,
++        enable_wy_cp=False,
++    )
++    if decision.backend != "flashqla":
++        return None
++    return decision
++
++
++def flashqla_gdn_prefill_packed(
++    *,
++    mixed_qkv: torch.Tensor,
++    num_k_heads: int,
++    num_v_heads: int,
++    head_k_dim: int,
++    head_v_dim: int,
++    g: torch.Tensor,
++    beta: torch.Tensor,
++    initial_state: torch.Tensor,
++    scale: float,
++    prebuilt_meta: Any,
++    decision: Any,
++) -> tuple[torch.Tensor, torch.Tensor]:
++    """Execute FlashQLA-NPU prefill directly on native flat ``mixed_qkv`` (zero copy)."""
++    fq = _import_flashqla()
++    assert fq is not None
++    global _LOGGED_FLASHQLA_ACTIVE
++    if not _LOGGED_FLASHQLA_ACTIVE:
++        _LOGGED_FLASHQLA_ACTIVE = True
++        logger.info(
++            "FlashQLA-NPU GDN prefill active (packed zero-copy, reason=%s, mixed_qkv=%s stride=%s, Hk=%d, Hv=%d).",
++            getattr(decision, "reason", "flashqla"),
++            tuple(mixed_qkv.shape),
++            tuple(mixed_qkv.stride()),
++            num_k_heads,
++            num_v_heads,
++        )
++    return fq.execute_flashqla_prefill_packed(
++        mixed_qkv,
++        g,
++        beta,
++        num_k_heads=num_k_heads,
++        num_v_heads=num_v_heads,
++        head_k_dim=head_k_dim,
++        head_v_dim=head_v_dim,
++        scale=scale,
++        initial_state=initial_state,
++        cu_seqlens_host=prebuilt_meta.cu_seqlens_host,
++        keep_meta=prebuilt_meta.keep_meta,
++        cu_seqlens_kern=prebuilt_meta.cu_seqlens_kern,
++        use_qk_l2norm=True,
++        state_v_first=True,
++        step_owner=prebuilt_meta,
++        use_wy_cp=False,
++        require_zero_copy=True,
++    )

@@ -1,0 +1,29 @@
+FlashQLA-NPU
+Copyright (c) 2026 FlashQLA-NPU Contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Attribution & Provenance Notes
+==============================
+
+1. FlashQLA-NPU Kernels (`flashqla/_kernels/`):
+   Clean-room TileLang-Ascend implementation of chunked WY-fused Gated DeltaNet
+   (GDN) prefill for Huawei Ascend Atlas A3 (Ascend 910_93xx / DAV_2201),
+   inspired by the mathematical formulation of Gated DeltaNet (Yang et al., 2024)
+   and FlashQLA (MIT License). No proprietary third-party kernel binaries or
+   source files are vendored in this repository.
+
+2. vLLM-Ascend Integration Patch (`docs/upstream_pr/vllm_ascend_main_6e0c713_flashqla.patch`):
+   Authored for `vllm-project/vllm-ascend` under the Apache License, Version 2.0.
+   Integrates optionally via `vllm_ascend/ops/flashqla_gdn.py` with zero changes
+   to the default `fla` execution path.
+
+3. Runtime & Benchmark External Dependencies (not vendored):
+   - `tilelang-ascend` (MIT License): JIT kernel compiler targeting Ascend NPU.
+   - `vllm` / `vllm-ascend` (Apache-2.0): LLM serving engine and Ascend backend.
+   - `fla_npu` / `torch_npu` (BSD-3-Clause / CANN-OSLA-2.0): Baseline NPU GDN
+     operator and PyTorch Ascend runtime.
+   - `huawei-csl/megagdn-pto` (Apache-2.0) & `pto-isa`: Used strictly as an
+     isolated external benchmark comparator; not linked or required at runtime.
+   - `openai/grade-school-math` (GSM8K, MIT License): Pinned public evaluation
+     dataset (`commit 3101c7d5072418e28b9008a6636bde82a006892c`).

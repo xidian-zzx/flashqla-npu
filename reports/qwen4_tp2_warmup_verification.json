@@ -1,0 +1,67 @@
+{
+  "model": "Qwen/Qwen4-35B-A3B",
+  "backend": "auto",
+  "auto_threshold_tokens": 1536,
+  "max_num_batched_tokens": 2048,
+  "server_ready_s": 136.17,
+  "hbm_ready_mb": [
+    54820,
+    54452
+  ],
+  "hbm_peak_mb": [
+    55428,
+    55060
+  ],
+  "latencies": {
+    "warmup_1_zero_init_2048_ttft_ms": 39572.9,
+    "warmup_2_continuation_4096_ttft_ms": 365.9,
+    "post_warmup_live_2048_ttft_ms": [
+      178.4,
+      176.4,
+      178.72
+    ],
+    "post_warmup_live_4096_ttft_ms": [
+      369.65,
+      353.07,
+      358.83
+    ],
+    "short_below_1536_1024_ttft_ms": 186.27
+  },
+  "per_worker_telemetry": [
+    {
+      "pid": 207529,
+      "flashqla_calls": 360,
+      "flashqla_tokens": 737280,
+      "fla_calls": 30,
+      "fla_tokens": 30720,
+      "by_len": {
+        "2048": {
+          "flashqla": 360,
+          "fla": 0
+        },
+        "1024": {
+          "flashqla": 0,
+          "fla": 30
+        }
+      }
+    },
+    {
+      "pid": 207530,
+      "flashqla_calls": 360,
+      "flashqla_tokens": 737280,
+      "fla_calls": 30,
+      "fla_tokens": 30720,
+      "by_len": {
+        "2048": {
+          "flashqla": 360,
+          "fla": 0
+        },
+        "1024": {
+          "flashqla": 0,
+          "fla": 30
+        }
+      }
+    }
+  ],
+  "both_tp_workers_hit_flashqla_and_respect_1536_threshold": true
+}

@@ -1,0 +1,930 @@
+{
+  "model_name": "Qwen3.6-35B-A3B",
+  "backend": "fla",
+  "tp": 2,
+  "dtype": "bfloat16",
+  "dataset": {
+    "name": "openai/grade-school-math (GSM8K test split)",
+    "commit": "3101c7d5072418e28b9008a6636bde82a006892c",
+    "sha256": "3730d312f6e3440559ace48831e51066acaca737f6eabec99bccb9e4b3c39d14",
+    "slice": "0:100",
+    "prompt_template": "Solve the following grade-school math problem step by step. At the very end of your response, write the final numeric answer after '#### ' (for example: #### 42).\n\nProblem: {question}\n\nSolution:"
+  },
+  "sampling": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_tokens": 512,
+    "seed": 42
+  },
+  "load_s": 235.86,
+  "wall_s": 108.252,
+  "total_in_tokens": 10274,
+  "total_out_tokens": 35091,
+  "out_tok_per_s": 324.2,
+  "total_tok_per_s": 419.1,
+  "correct": 85,
+  "total": 100,
+  "accuracy_pct": 85.0,
+  "records": [
+    {
+      "idx": 0,
+      "gold": "18",
+      "pred": "18",
+      "correct": true,
+      "in_tokens": 108,
+      "out_tokens": 204,
+      "output_tail": "\n4.  **Calculate the daily earnings from selling the eggs:**\n    She sells the remaining 9 eggs at $2 per egg.\n    $9 \\times 2 = 18$ dollars\n\nJanet makes $18 every day at the farmers' market.\n\n#### 18"
+    },
+    {
+      "idx": 1,
+      "gold": "3",
+      "pred": "3",
+      "correct": true,
+      "in_tokens": 70,
+      "out_tokens": 192,
+      "output_tail": "ue fiber)\nWhite fiber = $\\frac{1}{2} \\times 2$\nWhite fiber = 1 bolt\n\n**Step 3: Calculate the total number of bolts.**\nTotal bolts = Blue fiber + White fiber\nTotal bolts = 2 + 1\nTotal bolts = 3\n\n#### 3"
+    },
+    {
+      "idx": 2,
+      "gold": "70000",
+      "pred": "200000",
+      "correct": false,
+      "in_tokens": 101,
+      "out_tokens": 512,
+      "output_tail": "he value of the house by 150%\". Could it mean the new value is 150% of the original? \"Increased by 150%\" means original + 150% of original = 250% of original. So $80,000 * 2.5 = $200,000. That matches"
+    },
+    {
+      "idx": 3,
+      "gold": "540",
+      "pred": "540",
+      "correct": true,
+      "in_tokens": 79,
+      "out_tokens": 237,
+      "output_tail": "ly all the numbers together in one go:\n$$3 \\text{ sprints} \\times 3 \\text{ times/week} \\times 60 \\text{ meters} = 9 \\times 60 = 540 \\text{ meters}$$\n\nJames runs a total of 540 meters a week.\n\n#### 540"
+    },
+    {
+      "idx": 4,
+      "gold": "20",
+      "pred": "20",
+      "correct": true,
+      "in_tokens": 155,
+      "out_tokens": 257,
+      "output_tail": "al daily requirement - Total feed given so far\nFeed for final meal = $60 - 40$\nFeed for final meal = $20$ cups.\n\nTherefore, Wendi needs to give her chickens 20 cups of feed in the final meal.\n\n#### 20"
+    },
+    {
+      "idx": 5,
+      "gold": "64",
+      "pred": "64",
+      "correct": true,
+      "in_tokens": 98,
+      "out_tokens": 350,
+      "output_tail": "irs, we multiply the cost of one pair by the number of pairs.\nTotal cost = $8 \\text{ pairs} \\times \\$8/\\text{pair}$\nTotal cost = $64\n\n**Conclusion**\nKylar needs to pay $64 for the 16 glasses.\n\n#### 64"
+    },
+    {
+      "idx": 6,
+      "gold": "260",
+      "pred": "260",
+      "correct": true,
+      "in_tokens": 84,
+      "out_tokens": 300,
+      "output_tail": "three locations together.\n$$ \\text{Total} = \\text{Seattle} + \\text{Charleston} + \\text{Toulouse} $$\n$$ \\text{Total} = 20 + 80 + 160 $$\n$$ \\text{Total} = 100 + 160 $$\n$$ \\text{Total} = 260 $$\n\n#### 260"
+    },
+    {
+      "idx": 7,
+      "gold": "160",
+      "pred": "4",
+      "correct": false,
+      "in_tokens": 113,
+      "out_tokens": 512,
+      "output_tail": "tep 5: Sum all times.*\n     Total time = Time for first 40% + Interruption time + Time for full download\n     Total time = 40 min + 20 min + 100 min = 160 minutes.\n\n4.  **Verify Calculations:**\n   - 4"
+    },
+    {
+      "idx": 8,
+      "gold": "45",
+      "pred": "3",
+      "correct": false,
+      "in_tokens": 148,
+      "out_tokens": 512,
+      "output_tail": " 120 \\text{ miles}$\n\n**Step 3: Calculate the total distance traveled toward home.**\n$$ \\text{Total Distance Home} = \\text{Distance}_A + \\text{Distance}_B + \\text{Distance}_C $$\n$$ \\text{Total Distance"
+    },
+    {
+      "idx": 9,
+      "gold": "460",
+      "pred": "460",
+      "correct": true,
+      "in_tokens": 104,
+      "out_tokens": 352,
+      "output_tail": "\\$60$\n\n**Step 5: Calculate total earnings.**\n*   Total earnings = Regular earnings + Overtime earnings\n*   Total earnings = $400 + 60 = \\$460$\n\nEliza's total earnings for this week are $460.\n\n#### 460"
+    },
+    {
+      "idx": 10,
+      "gold": "366",
+      "pred": "366",
+      "correct": true,
+      "in_tokens": 104,
+      "out_tokens": 390,
+      "output_tail": " month together.\n*   Total = Month 1 + Month 2 + Month 3\n*   Total = $60 + 180 + 126$\n*   Total = $240 + 126$\n*   Total = 366\n\nThe program had a total of 366 downloads over the three months.\n\n#### 366"
+    },
+    {
+      "idx": 11,
+      "gold": "694",
+      "pred": "694",
+      "correct": true,
+      "in_tokens": 108,
+      "out_tokens": 326,
+      "output_tail": "ious steps together.\n$$204 + 160 + 330$$\n\nFirst, add the cost of donuts and cupcakes:\n$$204 + 160 = 364$$\n\nNext, add the cost of the cheesecakes:\n$$364 + 330 = 694$$\n\nThe total cost is $694.\n\n#### 694"
+    },
+    {
+      "idx": 12,
+      "gold": "13",
+      "pred": "90",
+      "correct": false,
+      "in_tokens": 111,
+      "out_tokens": 512,
+      "output_tail": "m the division:\n$$900 \\div 75 = 12$$\n\nSo, $y = 12$.\n\n**Step 3: Verify the result.**\n*   **After 11 years:**\n    *   Total Net Income = $11 \\times \\$7.50 = \\$82.50$\n    *   Total Cost = $\\$90.00$\n    *"
+    },
+    {
+      "idx": 13,
+      "gold": "18",
+      "pred": "5",
+      "correct": false,
+      "in_tokens": 101,
+      "out_tokens": 512,
+      "output_tail": "6. Remaining: 18 - 6 = 12.\n   - Red house: sold 2 more. Remaining: 12 - 2 = 10.\n   - Orange house: sold half of what was left = 1/2 of 10 = 5. Remaining: 10 - 5 = 5.\n   - Matches the problem statement"
+    },
+    {
+      "idx": 14,
+      "gold": "60",
+      "pred": "60",
+      "correct": true,
+      "in_tokens": 96,
+      "out_tokens": 512,
+      "output_tail": " Jazz dance is $25\\%$ of the remaining $80\\%$:\n    $$0.25 \\times 80\\% = 20\\%$$\n4.  Hip-hop dance is the rest of the percentage:\n    $$100\\% - 20\\% (\\text{contemporary}) - 20\\% (\\text{jazz}) = 60\\%$$\n\n"
+    },
+    {
+      "idx": 15,
+      "gold": "125",
+      "pred": "8000",
+      "correct": false,
+      "in_tokens": 138,
+      "out_tokens": 512,
+      "output_tail": "000) by the expected percentage increase (2.5% or 0.025).\n   - Step 2: Calculate the profit from purchasing electronic gadgets. Multiply the initial cost ($8,000) by the expected percentage increase ("
+    },
+    {
+      "idx": 16,
+      "gold": "230",
+      "pred": "230",
+      "correct": true,
+      "in_tokens": 97,
+      "out_tokens": 189,
+      "output_tail": " Day 1 + Distance on Day 2\nTotal Distance = 80 miles + 150 miles\nTotal Distance = 230 miles\n\nSince both trains travel the same distances on both days, each train covers a total of 230 miles.\n\n#### 230"
+    },
+    {
+      "idx": 17,
+      "gold": "57500",
+      "pred": "57500",
+      "correct": true,
+      "in_tokens": 101,
+      "out_tokens": 493,
+      "output_tail": ",000$\n4.  **Annual coaching pay:** $750 \\text{ hours} \\times \\$30/\\text{hour} = \\$22,500$\n5.  **Total annual salary:** $\\$35,000 + \\$22,500 = \\$57,500$\n\nBoth methods yield the same result.\n\n#### 57500"
+    },
+    {
+      "idx": 18,
+      "gold": "7",
+      "pred": "7",
+      "correct": true,
+      "in_tokens": 72,
+      "out_tokens": 241,
+      "output_tail": "ind the number of dozens, divide the total number of eggs by 12.\n$$84 \\text{ eggs} \\div 12 \\text{ eggs/dozen} = 7 \\text{ dozens}$$\n\n**Conclusion:**\nClaire will eat 7 dozens of eggs in 4 weeks.\n\n#### 7"
+    },
+    {
+      "idx": 19,
+      "gold": "6",
+      "pred": "6",
+      "correct": true,
+      "in_tokens": 109,
+      "out_tokens": 512,
+      "output_tail": "Step 6: Calculate the required speed for the remaining distance.**\n$$ \\text{Required Speed} = \\frac{\\text{Remaining Distance}}{\\text{Remaining Time}} $$\n$$ \\text{Required Speed} = \\frac{6 \\text{ miles"
+    },
+    {
+      "idx": 20,
+      "gold": "15",
+      "pred": "15",
+      "correct": true,
+      "in_tokens": 107,
+      "out_tokens": 368,
+      "output_tail": "dd up:\nRemaining orange drink (9 liters) + Pineapple drink (15 liters) = 24 liters. This matches the problem statement.\n\n**Conclusion:**\nThere are 15 liters of water in the remaining mixture.\n\n#### 15"
+    },
+    {
+      "idx": 21,
+      "gold": "14",
+      "pred": "14",
+      "correct": true,
+      "in_tokens": 89,
+      "out_tokens": 256,
+      "output_tail": "} = \\text{Raymond's Current Age} - \\text{Raymond's Age at Son's Birth} $$\n    $$ \\text{Years ago} = 37 - 23 $$\n    $$ \\text{Years ago} = 14 $$\n\nTherefore, Raymond's son was born 14 years ago.\n\n#### 14"
+    },
+    {
+      "idx": 22,
+      "gold": "7",
+      "pred": "7",
+      "correct": true,
+      "in_tokens": 99,
+      "out_tokens": 512,
+      "output_tail": "ustomers: 3 customers \u00d7 1 DVD each = 3 DVDs\n   - Next 2 customers: 2 customers \u00d7 2 DVDs each = 4 DVDs\n   - Last 3 customers: 3 customers \u00d7 0 DVDs each = 0 DVDs\n   \n   Now, add the DVDs from each group"
+    },
+    {
+      "idx": 23,
+      "gold": "8",
+      "pred": "8",
+      "correct": true,
+      "in_tokens": 84,
+      "out_tokens": 207,
+      "output_tail": "ate of melting} \\times \\text{Time}$$\n$$\\text{Total melt} = 2 \\text{ cm/hour} \\times 4 \\text{ hours}$$\n$$\\text{Total melt} = 8 \\text{ cm}$$\n\nTherefore, the candle will be 8 centimeters shorter.\n\n#### 8"
+    },
+    {
+      "idx": 24,
+      "gold": "26",
+      "pred": "26",
+      "correct": true,
+      "in_tokens": 83,
+      "out_tokens": 398,
+      "output_tail": "  *   $1950 \\div 75$\n    *   $75 \\times 20 = 1500$\n    *   $1950 - 1500 = 450$\n    *   $75 \\times 6 = 450$\n    *   $20 + 6 = 26$\n\n    So, $P = 26$.\n\nThe original price of the book was $26.00.\n\n#### 26"
+    },
+    {
+      "idx": 25,
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "in_tokens": 111,
+      "out_tokens": 341,
+      "output_tail": "Step 6: Calculate the number of pizza boxes.**\nEach box of pizza costs $8.50. Divide the total amount spent on pizza by the cost per box.\n$$\\$17 / \\$8.50 = 2$$\n\nMarie ordered 2 boxes of pizza.\n\n#### 2"
+    },
+    {
+      "idx": 26,
+      "gold": "243",
+      "pred": "243",
+      "correct": true,
+      "in_tokens": 112,
+      "out_tokens": 413,
+      "output_tail": "ht 3 of each item, you can sum the individual prices first and then multiply by 3:\n$$\\$16.50 + \\$22.50 + \\$42.00 = \\$81.00$$\n$$3 \\times \\$81.00 = \\$243.00$$\n\nMishka spent a total of $243.00.\n\n#### 243"
+    },
+    {
+      "idx": 27,
+      "gold": "16",
+      "pred": "16",
+      "correct": true,
+      "in_tokens": 100,
+      "out_tokens": 258,
+      "output_tail": ". Since she needs 4 cartons, we multiply the number of cartons by the cost per carton.\n    $$4 \\text{ cartons} \\times \\$4.00/\\text{carton} = \\$16.00$$\n\nCynthia will spend $16.00 on ice cream.\n\n#### 16"
+    },
+    {
+      "idx": 28,
+      "gold": "25",
+      "pred": "25",
+      "correct": true,
+      "in_tokens": 94,
+      "out_tokens": 251,
+      "output_tail": " stop.\n    Distance = Location of second stop - Location of first stop\n    Distance = 45 miles - 20 miles\n    Distance = 25 miles.\n\nHenry traveled 25 miles between his first and second stops.\n\n#### 25"
+    },
+    {
+      "idx": 29,
+      "gold": "104",
+      "pred": "104",
+      "correct": true,
+      "in_tokens": 111,
+      "out_tokens": 271,
+      "output_tail": "ars more than the total cost of the heels.\n$$ \\text{Cost of boots} = \\text{Total cost of heels} + \\$5 $$\n$$ \\text{Cost of boots} = \\$99 + \\$5 = \\$104 $$\n\n**Conclusion:**\nThe boots cost $104.\n\n#### 104"
+    },
+    {
+      "idx": 30,
+      "gold": "109",
+      "pred": "6",
+      "correct": false,
+      "in_tokens": 83,
+      "out_tokens": 512,
+      "output_tail": " common multiplier.\n   - Step 4: Calculate Allen's current age.\n   - Step 5: Add 10 years to find Allen's future age.\n   - Step 6: State the final answer.\n\n6.  **Draft Response (Mental Refinement):**\n"
+    },
+    {
+      "idx": 31,
+      "gold": "80",
+      "pred": "80",
+      "correct": true,
+      "in_tokens": 107,
+      "out_tokens": 356,
+      "output_tail": " of the three guesses.**\nThe three guesses are 80, 60, and 100.\n*   Sum of the guesses: $80 + 60 + 100 = 240$.\n*   Number of guesses: 3.\n*   Average: $240 / 3 = 80$.\n\nThe average guess is 80.\n\n#### 80"
+    },
+    {
+      "idx": 32,
+      "gold": "35",
+      "pred": "35",
+      "correct": true,
+      "in_tokens": 85,
+      "out_tokens": 182,
+      "output_tail": "re are 7 days in a week.\nTotal hours per week = Total hours per day \u00d7 Days per week\nTotal hours per week = $5 \\times 7 = 35$ hours\n\nTherefore, John spends 35 hours a week taking care of dogs.\n\n#### 35"
+    },
+    {
+      "idx": 33,
+      "gold": "70",
+      "pred": "70",
+      "correct": true,
+      "in_tokens": 74,
+      "out_tokens": 424,
+      "output_tail": "ext{ (silver)} = 110$. This matches the total given.\n- Difference: $70 - 40 = 30$. This matches the condition that there are 30 more gold coins than silver coins.\n\nGretchen has 70 gold coins.\n\n#### 70"
+    },
+    {
+      "idx": 34,
+      "gold": "23",
+      "pred": "23",
+      "correct": true,
+      "in_tokens": 85,
+      "out_tokens": 211,
+      "output_tail": ".  **Find the number of jewels Siobhan has:**\n    The problem states that Siobhan has 2 fewer jewels than Aaron.\n    Subtract 2 from Aaron's total:\n    $$25 - 2 = 23$$\n\nSiobhan has 23 jewels.\n\n#### 23"
+    },
+    {
+      "idx": 35,
+      "gold": "9",
+      "pred": "9",
+      "correct": true,
+      "in_tokens": 96,
+      "out_tokens": 295,
+      "output_tail": "nts from the first half and the second half together:\n$\\text{Total Points} = \\text{Points in first half} + \\text{Points in second half}$\n$\\text{Total Points} = 4 + 5$\n$\\text{Total Points} = 9$\n\n#### 9"
+    },
+    {
+      "idx": 36,
+      "gold": "75",
+      "pred": "75",
+      "correct": true,
+      "in_tokens": 85,
+      "out_tokens": 277,
+      "output_tail": "e Terry needs 15 sets, we multiply the number of sets by the price per set.\n$$15 \\text{ sets} \\times \\$5.00/\\text{set} = \\$75.00$$\n\n**Conclusion:**\nTerry spends $75.00 on yogurt over 30 days.\n\n#### 75"
+    },
+    {
+      "idx": 37,
+      "gold": "2",
+      "pred": "5",
+      "correct": false,
+      "in_tokens": 107,
+      "out_tokens": 512,
+      "output_tail": "5 each. He ends up buying 8 video games for $20 each and has $5 left. How many lego sets does he still have?\"\n   - This is a classic \"trick\" or \"reverse calculation\" problem. The phrase \"he sells them"
+    },
+    {
+      "idx": 38,
+      "gold": "10",
+      "pred": "10",
+      "correct": true,
+      "in_tokens": 88,
+      "out_tokens": 307,
+      "output_tail": "ed as Distance divided by Time ($S = D / T$).\n*   Total Distance = 60 miles.\n*   Total Time = 6 hours.\n*   Speed = $60 \\text{ miles} / 6 \\text{ hours}$\n*   Speed = $10 \\text{ miles per hour}$\n\n#### 10"
+    },
+    {
+      "idx": 39,
+      "gold": "18",
+      "pred": "6",
+      "correct": false,
+      "in_tokens": 116,
+      "out_tokens": 512,
+      "output_tail": "lking} $$\n$$ \\text{Distance Walking} = 1.5 \\text{ mph} \\times 4 \\text{ hours} = 6 \\text{ miles} $$\n\n**Step 6: Calculate the total distance traveled.**\n$$ \\text{Total Distance} = \\text{Distance Running"
+    },
+    {
+      "idx": 40,
+      "gold": "8",
+      "pred": "8",
+      "correct": true,
+      "in_tokens": 88,
+      "out_tokens": 240,
+      "output_tail": "s old as Ben's iPhone.\n    $$ \\text{Brandon's Age} = 4 \\times \\text{Ben's Age} $$\n    $$ \\text{Brandon's Age} = 4 \\times 2 = 8 \\text{ years old} $$\n\nTherefore, Brandon\u2019s iPhone is 8 years old.\n\n#### 8"
+    },
+    {
+      "idx": 41,
+      "gold": "200",
+      "pred": "200",
+      "correct": true,
+      "in_tokens": 171,
+      "out_tokens": 384,
+      "output_tail": "\\text{Distance outside reach} = 200 \\text{ feet} $$\n\nSo, Polly can stand 200 feet outside the dragon's fire range (at a total distance of 1200 feet from the dragon) and still hit the dragon.\n\n#### 200"
+    },
+    {
+      "idx": 42,
+      "gold": "26",
+      "pred": "26",
+      "correct": true,
+      "in_tokens": 125,
+      "out_tokens": 177,
+      "output_tail": "act the remaining pieces from the total number of pieces.\n    $$40 \\text{ total pieces} - 14 \\text{ remaining pieces} = 26 \\text{ pieces taken}$$\n\nTherefore, the guests took 26 pieces of pie.\n\n#### 26"
+    },
+    {
+      "idx": 43,
+      "gold": "48",
+      "pred": "48",
+      "correct": true,
+      "in_tokens": 105,
+      "out_tokens": 286,
+      "output_tail": "tiply the number of allowed servings by the weight per serving.\n$$0.8 \\text{ servings} \\times 60 \\text{ grams per serving} = 48 \\text{ grams}$$\n\n**Conclusion:**\nYou can eat 48 grams of chips.\n\n#### 48"
+    },
+    {
+      "idx": 44,
+      "gold": "20",
+      "pred": "20",
+      "correct": true,
+      "in_tokens": 121,
+      "out_tokens": 359,
+      "output_tail": "$\n\n**Step 4: Calculate the net profit.**\nNet profit is the total revenue minus the total cost.\n$$ \\text{Net Profit} = \\text{Total Revenue} - \\text{Total Cost} = \\$40.00 - \\$20.00 = \\$20.00 $$\n\n#### 20"
+    },
+    {
+      "idx": 45,
+      "gold": "104",
+      "pred": "104",
+      "correct": true,
+      "in_tokens": 136,
+      "out_tokens": 499,
+      "output_tail": " article.\nTotal hours = (Total articles) $\\times$ (Hours per article)\nTotal hours = $26 \\times 4$\n\nCalculation:\n$20 \\times 4 = 80$\n$6 \\times 4 = 24$\n$80 + 24 = 104$\n\nTotal hours = 104 hours.\n\n#### 104"
+    },
+    {
+      "idx": 46,
+      "gold": "163",
+      "pred": "163",
+      "correct": true,
+      "in_tokens": 137,
+      "out_tokens": 383,
+      "output_tail": "erification:**\n- Start with 80 notes.\n- Add 163 notes from the package: $80 + 163 = 243$ total notes.\n- Use 220 notes: $243 - 220 = 23$ notes remaining.\n- This matches the problem statement.\n\n#### 163"
+    },
+    {
+      "idx": 47,
+      "gold": "800",
+      "pred": "800",
+      "correct": true,
+      "in_tokens": 94,
+      "out_tokens": 440,
+      "output_tail": "ate the total amount spent on all ties.**\n$$ \\text{Total spent} = \\text{Total cost of blue ties} + \\text{Total cost of red ties} $$\n$$ \\text{Total spent} = 200 + 600 = 800 \\text{ dollars} $$\n\n#### 800"
+    },
+    {
+      "idx": 48,
+      "gold": "8",
+      "pred": "8",
+      "correct": true,
+      "in_tokens": 80,
+      "out_tokens": 238,
+      "output_tail": "long, we divide the total length by the length of one piece to find the number of pieces:\n$$48 \\text{ inches} \\div 6 \\text{ inches/piece} = 8 \\text{ pieces}$$\n\nTracy obtained 8 pieces of wire.\n\n#### 8"
+    },
+    {
+      "idx": 49,
+      "gold": "30",
+      "pred": "30",
+      "correct": true,
+      "in_tokens": 87,
+      "out_tokens": 360,
+      "output_tail": "\n1. Calculate occupied units: $120 \\times \\frac{3}{4} = 90$ occupied units.\n2. Subtract occupied units from total units: $120 - 90 = 30$ unoccupied units.\n\nBoth methods yield the same result.\n\n#### 30"
+    },
+    {
+      "idx": 50,
+      "gold": "294",
+      "pred": "294",
+      "correct": true,
+      "in_tokens": 80,
+      "out_tokens": 217,
+      "output_tail": "t{dozen} = \\$42 \\text{ per day}$$\n\n**Step 3: Calculate the weekly revenue.**\nThere are 7 days in a week.\n$$\\$42/\\text{day} \\times 7 \\text{ days} = \\$294$$\n\nLloyd makes $294 on eggs per week.\n\n#### 294"
+    },
+    {
+      "idx": 51,
+      "gold": "5",
+      "pred": "5",
+      "correct": true,
+      "in_tokens": 93,
+      "out_tokens": 333,
+      "output_tail": "}}{\\text{Speed}}$.\n$$ \\text{Time}_{\\text{back}} = \\frac{30 \\text{ miles}}{6 \\text{ mph}} $$\n$$ \\text{Time}_{\\text{back}} = 5 \\text{ hours} $$\n\n**Conclusion:**\nIt takes Tom 5 hours to get back.\n\n#### 5"
+    },
+    {
+      "idx": 52,
+      "gold": "15",
+      "pred": "15",
+      "correct": true,
+      "in_tokens": 106,
+      "out_tokens": 413,
+      "output_tail": "frac{7.5}{0.5} $$\n\nDividing by 0.5 is the same as multiplying by 2:\n$$ \\text{Number of toys} = 7.5 \\times 2 $$\n$$ \\text{Number of toys} = 15 $$\n\n**Conclusion:**\nUriah needs to remove 15 toys.\n\n#### 15"
+    },
+    {
+      "idx": 53,
+      "gold": "40",
+      "pred": "40",
+      "correct": true,
+      "in_tokens": 144,
+      "out_tokens": 345,
+      "output_tail": " 4: Calculate the difference in revenue.**\nDifference = Thursday's Revenue - Friday's Revenue\nDifference = $\\$520 - \\$480 = \\$40$\n\nThe mechanic earned $40 more on the day with higher revenue.\n\n#### 40"
+    },
+    {
+      "idx": 54,
+      "gold": "40",
+      "pred": "40",
+      "correct": true,
+      "in_tokens": 125,
+      "out_tokens": 300,
+      "output_tail": "ttens + Patchy's kittens + Trixie's kittens\n*   Total kittens = $7 + 21 + 12$\n\n**Step 5: Perform the addition.**\n*   $7 + 21 = 28$\n*   $28 + 12 = 40$\n\nThe Doubtfire family now has 40 kittens.\n\n#### 40"
+    },
+    {
+      "idx": 55,
+      "gold": "14",
+      "pred": "14",
+      "correct": true,
+      "in_tokens": 94,
+      "out_tokens": 163,
+      "output_tail": "ng lollipops into bags, with 2 lollipops per bag. To find the number of bags, divide the remaining lollipops by the number of lollipops per bag.\n    $$28 \\div 2 = 14$$\n\nJean can fill 14 bags.\n\n#### 14"
+    },
+    {
+      "idx": 56,
+      "gold": "3",
+      "pred": "3",
+      "correct": true,
+      "in_tokens": 89,
+      "out_tokens": 242,
+      "output_tail": "} = \\frac{\\text{Total Money}}{\\text{Cost per trip}} $$\n$$ \\text{Number of trips} = \\frac{42}{14} $$\n\n**Step 3: Perform the division.**\n$$ 42 \\div 14 = 3 $$\n\nPeter can go to the movies 3 times.\n\n#### 3"
+    },
+    {
+      "idx": 57,
+      "gold": "83",
+      "pred": "1245",
+      "correct": false,
+      "in_tokens": 121,
+      "out_tokens": 512,
+      "output_tail": " + 3 = 83 $$\n\nSo, $1245 \\div 15 = 83$.\n\n**Step 4: Verify the result.**\nIf there are 83 boxes, their total weight is:\n$$ 83 \\times 15 = 1245 \\text{ pounds} $$\n\nAdding the weight of the truck and driver"
+    },
+    {
+      "idx": 58,
+      "gold": "57",
+      "pred": "57",
+      "correct": true,
+      "in_tokens": 128,
+      "out_tokens": 341,
+      "output_tail": "e = \\$40.00 + \\$10.00 + \\$3.00 + \\$4.00$$\n\nLet's add them up:\n$$40.00 + 10.00 = 50.00$$\n$$50.00 + 3.00 = 53.00$$\n$$53.00 + 4.00 = 57.00$$\n\nThe final price of Stephen's groceries is $57.00.\n\n#### 57.00"
+    },
+    {
+      "idx": 59,
+      "gold": "187",
+      "pred": "187",
+      "correct": true,
+      "in_tokens": 76,
+      "out_tokens": 162,
+      "output_tail": "idual fruit:**\n    There are 67 individual fruit scattered across the bush.\n    $120 \\text{ fruit (from clusters)} + 67 \\text{ individual fruit} = 187 \\text{ fruit}$\n\nTotal raspberries = 187\n\n#### 187"
+    },
+    {
+      "idx": 60,
+      "gold": "17",
+      "pred": "17",
+      "correct": true,
+      "in_tokens": 82,
+      "out_tokens": 259,
+      "output_tail": "ges = $1 + 5 + 2$\n    Non-good oranges = 8\n\n6.  **Calculate the number of good oranges:**\n    Good oranges = Total oranges - Non-good oranges\n    Good oranges = $25 - 8$\n    Good oranges = 17\n\n#### 17"
+    },
+    {
+      "idx": 61,
+      "gold": "1430",
+      "pred": "1430",
+      "correct": true,
+      "in_tokens": 105,
+      "out_tokens": 232,
+      "output_tail": " = 130$$\nSo, the insurance cost is $130.\n\n**Step 3: Calculate the total amount paid.**\nAdd the base cost and the insurance cost together.\n$$1300 + 130 = 1430$$\n\nJanet paid a total of $1430.\n\n#### 1430"
+    },
+    {
+      "idx": 62,
+      "gold": "25000",
+      "pred": "20",
+      "correct": false,
+      "in_tokens": 112,
+      "out_tokens": 512,
+      "output_tail": " for grade-school math.\n\n4.  **Draft Step-by-Step Solution:**\n   - Step 1: Identify the full pension amount after 40 years, which is $50,000 per year.\n   - Step 2: Determine the accrual rule. After 20"
+    },
+    {
+      "idx": 63,
+      "gold": "1596",
+      "pred": "1596",
+      "correct": true,
+      "in_tokens": 113,
+      "out_tokens": 502,
+      "output_tail": "nd the second half of the year:\n$$\\text{Total Cost} = \\text{Cost for first 6 months} + \\text{Cost for second 6 months}$$\n$$\\text{Total Cost} = \\$840 + \\$756$$\n$$\\text{Total Cost} = \\$1596$$\n\n#### 1596"
+    },
+    {
+      "idx": 64,
+      "gold": "300",
+      "pred": "300",
+      "correct": true,
+      "in_tokens": 136,
+      "out_tokens": 408,
+      "output_tail": "on:\n$$ 25 \\times 10 = 250 $$\n$$ 25 \\times 2 = 50 $$\n$$ 250 + 50 = 300 $$\n\n$$ \\text{Total distance} = 300 \\text{ miles} $$\n\n**Conclusion:**\nSophia can drive 300 miles on a single tank of gas.\n\n#### 300"
+    },
+    {
+      "idx": 65,
+      "gold": "36",
+      "pred": "36",
+      "correct": true,
+      "in_tokens": 91,
+      "out_tokens": 311,
+      "output_tail": " Calculate the total time spent in 4 weeks.**\n$$ \\text{Total time in 4 weeks} = \\text{Weekly time} \\times 4 $$\n$$ \\text{Total time in 4 weeks} = 9 \\text{ hours} \\times 4 = 36 \\text{ hours} $$\n\n#### 36"
+    },
+    {
+      "idx": 66,
+      "gold": "48",
+      "pred": "48",
+      "correct": true,
+      "in_tokens": 102,
+      "out_tokens": 316,
+      "output_tail": " schools, multiply the number of people per school by 4:\n$$12 \\text{ people/school} \\times 4 \\text{ schools} = 48 \\text{ people}$$\n\n**Conclusion:**\n\nIn total, the schools have sent 48 people.\n\n#### 48"
+    },
+    {
+      "idx": 67,
+      "gold": "595",
+      "pred": "595",
+      "correct": true,
+      "in_tokens": 98,
+      "out_tokens": 412,
+      "output_tail": " = 175 + 140 + 280 $$\n\nFirst, add the diamonds and rubies:\n$$ 175 + 140 = 315 $$\n\nNext, add the emeralds to that sum:\n$$ 315 + 280 = 595 $$\n\n**Conclusion:**\nThere were 595 gems in the chest.\n\n#### 595"
+    },
+    {
+      "idx": 68,
+      "gold": "36",
+      "pred": "36",
+      "correct": true,
+      "in_tokens": 81,
+      "out_tokens": 305,
+      "output_tail": "eachers} = \\frac{\\text{Total students}}{\\text{Students per teacher}} $$\n$$ \\text{Number of teachers} = \\frac{180}{5} $$\n\nPerforming the division:\n$$ 180 \\div 5 = 36 $$\n\nThere are 36 teachers.\n\n#### 36"
+    },
+    {
+      "idx": 69,
+      "gold": "60",
+      "pred": "60",
+      "correct": true,
+      "in_tokens": 95,
+      "out_tokens": 251,
+      "output_tail": "100\n*   Total Allowance = $40\n\nLet $x$ be the starting amount.\n$$ 100 = x + 40 $$\n\nTo find $x$, subtract 40 from 100:\n$$ x = 100 - 40 $$\n$$ x = 60 $$\n\n**Conclusion:**\nBailey started with $60.\n\n#### 60"
+    },
+    {
+      "idx": 70,
+      "gold": "7425",
+      "pred": "7425",
+      "correct": true,
+      "in_tokens": 96,
+      "out_tokens": 405,
+      "output_tail": "{class}$$\n\nLet's do the multiplication:\n$$33 \\times 225 = 33 \\times (200 + 25)$$\n$$33 \\times 200 = 6600$$\n$$33 \\times 25 = 825$$\n$$6600 + 825 = 7425$$\n\nSo, Judy makes $7,425.00 in one week.\n\n#### 7425"
+    },
+    {
+      "idx": 71,
+      "gold": "60",
+      "pred": "60",
+      "correct": true,
+      "in_tokens": 88,
+      "out_tokens": 512,
+      "output_tail": "20 * 2 = 40. 20 + 40 = 60. Correct.\n   - Check format: Step-by-step provided. Ends with \"#### 60\". Correct.\n   - Tone: Appropriate for grade-school math. Clear and concise.\n   - All constraints met.\n\n"
+    },
+    {
+      "idx": 72,
+      "gold": "221",
+      "pred": "221",
+      "correct": true,
+      "in_tokens": 93,
+      "out_tokens": 209,
+      "output_tail": "times \\$4/\\text{slice} = \\$92$$\n\n**Step 3: Calculate the total money raised.**\nAdd the earnings from the brownies and the cheesecakes.\n$$\\$129 + \\$92 = \\$221$$\n\nTommy raises a total of $221.\n\n#### 221"
+    },
+    {
+      "idx": 73,
+      "gold": "255",
+      "pred": "255",
+      "correct": true,
+      "in_tokens": 88,
+      "out_tokens": 256,
+      "output_tail": "65 is to be paid over 3 months.\nMonthly payment = Total Cost / Number of Months\nMonthly payment = $765 / 3$.\n\nLet's do the division:\n$765 \\div 3 = 255$.\n\nSo, Shiela will pay $255 each month.\n\n#### 255"
+    },
+    {
+      "idx": 74,
+      "gold": "88",
+      "pred": "88",
+      "correct": true,
+      "in_tokens": 167,
+      "out_tokens": 449,
+      "output_tail": "ree types of flowers together:\n$$ \\$36 + \\$18 + \\$34 $$\n\nFirst, add the marigolds and petunias:\n$$ 36 + 18 = 54 $$\n\nThen, add the begonias:\n$$ 54 + 34 = 88 $$\n\nArtie will make a total of $88.\n\n#### 88"
+    },
+    {
+      "idx": 75,
+      "gold": "60",
+      "pred": "60",
+      "correct": true,
+      "in_tokens": 110,
+      "out_tokens": 482,
+      "output_tail": " (4).\n$$\\text{Average} = \\frac{\\text{Total Square Footage}}{\\text{Number of Levels}}$$\n$$\\text{Average} = \\frac{240}{4}$$\n$$\\text{Average} = 60$$\n\nThe average square footage of a level is 60.\n\n#### 60"
+    },
+    {
+      "idx": 76,
+      "gold": "5",
+      "pred": "5",
+      "correct": true,
+      "in_tokens": 128,
+      "out_tokens": 418,
+      "output_tail": "ains 110 cups. To find the number of bags, divide the total cups by the cups per bag:\n$$550 \\text{ cups} / 110 \\text{ cups/bag} = 5 \\text{ bags}$$\n\nCecilia will use exactly 5 bags of dog food.\n\n#### 5"
+    },
+    {
+      "idx": 77,
+      "gold": "100",
+      "pred": "100",
+      "correct": true,
+      "in_tokens": 89,
+      "out_tokens": 375,
+      "output_tail": "fference between Raymond's amount and David's amount.\n$$ \\text{Difference} = \\text{Raymond} - \\text{David} $$\n$$ \\text{Difference} = 200 - 100 $$\n$$ \\text{Difference} = 100 \\text{ pounds} $$\n\n#### 100"
+    },
+    {
+      "idx": 78,
+      "gold": "6",
+      "pred": "6",
+      "correct": true,
+      "in_tokens": 86,
+      "out_tokens": 362,
+      "output_tail": " first option ($\\$15.00$). Therefore, the better price is $\\$9.00$.\n2.  Calculate the savings:\n    $$\\$15.00 - \\$9.00 = \\$6.00$$\n\nVincent saves $6.00 by buying the flowers at the better price.\n\n#### 6"
+    },
+    {
+      "idx": 79,
+      "gold": "70",
+      "pred": "70",
+      "correct": true,
+      "in_tokens": 92,
+      "out_tokens": 232,
+      "output_tail": ".**\nSubtract the discount amount from the original price.\n$$\\text{Final Cost} = \\text{Original Price} - \\text{Discount Amount}$$\n$$\\text{Final Cost} = 100 - 30 = 70$$\n\nThe grooming costs $70.\n\n#### 70"
+    },
+    {
+      "idx": 80,
+      "gold": "10",
+      "pred": "10",
+      "correct": true,
+      "in_tokens": 79,
+      "out_tokens": 222,
+      "output_tail": "distributed = $8 + 6 = 14$ liters.\n\n4.  **Calculate the remaining water:**\n    Remaining water = (Total initial water) - (Total distributed water)\n    Remaining water = $24 - 14 = 10$ liters.\n\n#### 10"
+    },
+    {
+      "idx": 81,
+      "gold": "17",
+      "pred": "17",
+      "correct": true,
+      "in_tokens": 103,
+      "out_tokens": 170,
+      "output_tail": " the stickers given to his sister:**\n    $54 - 9 = 45$ stickers.\n\n5.  **Subtract the stickers used to decorate the greeting card:**\n    $45 - 28 = 17$ stickers.\n\nCharlie has 17 stickers left.\n\n#### 17"
+    },
+    {
+      "idx": 82,
+      "gold": "623",
+      "pred": "623",
+      "correct": true,
+      "in_tokens": 74,
+      "out_tokens": 233,
+      "output_tail": "\n\n**Step 3: Calculate their combined weights.**\nAdd Grace's weight and Alex's weight together:\n$$125 + 498$$\n\nLet's do the addition:\n$$125 + 498 = 623$$\n\nTheir combined weight is 623 pounds.\n\n#### 623"
+    },
+    {
+      "idx": 83,
+      "gold": "600",
+      "pred": "600",
+      "correct": true,
+      "in_tokens": 76,
+      "out_tokens": 255,
+      "output_tail": "{ thorns/rose}$$\n\nLet's do the multiplication:\n$$75 \\times 8 = (70 \\times 8) + (5 \\times 8)$$\n$$70 \\times 8 = 560$$\n$$5 \\times 8 = 40$$\n$$560 + 40 = 600$$\n\nSo, there are 600 thorns in total.\n\n#### 600"
+    },
+    {
+      "idx": 84,
+      "gold": "15",
+      "pred": "15",
+      "correct": true,
+      "in_tokens": 68,
+      "out_tokens": 377,
+      "output_tail": "ns:\n    $$W = L + 8$$\n    $$W = 7 + 8$$\n    $$W = 15$$\n\n5.  **Verification:**\n    *   Total games: $15 + 7 = 22$. (Correct)\n    *   Difference: $15 - 7 = 8$. (Correct)\n\nThe team won 15 games.\n\n#### 15"
+    },
+    {
+      "idx": 85,
+      "gold": "44",
+      "pred": "44",
+      "correct": true,
+      "in_tokens": 127,
+      "out_tokens": 246,
+      "output_tail": ".\n$$11 \\text{ years} \\times 4 \\text{ vacations/year} = 44 \\text{ vacations}$$\n\nSince each vacation results in one shirt, which becomes one quilt block, the total number of quilt blocks is 44.\n\n#### 44"
+    },
+    {
+      "idx": 86,
+      "gold": "22",
+      "pred": "22",
+      "correct": true,
+      "in_tokens": 132,
+      "out_tokens": 363,
+      "output_tail": "gether.\n*   Total rings = First occurrence + Second occurrence + Third occurrence\n*   Total rings = $4 + 12 + 6$\n\nCalculation:\n$4 + 12 = 16$\n$16 + 6 = 22$\n\nThe alarm rang a total of 22 times.\n\n#### 22"
+    },
+    {
+      "idx": 87,
+      "gold": "9360",
+      "pred": "7",
+      "correct": false,
+      "in_tokens": 123,
+      "out_tokens": 512,
+      "output_tail": "\nSo, each year, she gets an additional $720 added to her base.\n\nAfter 1 more year: $7,200 + $720 = $7,920\nAfter 2 more years: $7,200 + ($720 \\times 2) = $7,200 + $1,440 = $8,640\nAfter 3 more years: $7"
+    },
+    {
+      "idx": 88,
+      "gold": "8000",
+      "pred": "8000",
+      "correct": true,
+      "in_tokens": 80,
+      "out_tokens": 512,
+      "output_tail": " 8000 or 8,000. The prompt says \"numeric answer\", I'll use 8000).\n\n   Structure:\n   - Define variables\n   - Set up equation\n   - Solve\n   - Check\n   - Final answer format.\n\n   Draft:\n   Let $h$ be the"
+    },
+    {
+      "idx": 89,
+      "gold": "24",
+      "pred": "4",
+      "correct": false,
+      "in_tokens": 93,
+      "out_tokens": 512,
+      "output_tail": "culate the total cost. Each gift bag costs $2. Multiply the number of gift bags by the cost per bag: $12 \\times 2 = 24$.\n   - Step 4: State the final answer.\n\n4.  **Check for Consistency/Traps:**\n   -"
+    },
+    {
+      "idx": 90,
+      "gold": "225",
+      "pred": "225",
+      "correct": true,
+      "in_tokens": 130,
+      "out_tokens": 300,
+      "output_tail": "potato salad needed.**\n*   Total = (Total for adults) + (Total for children)\n*   Total = $200 \\text{ lbs} + 25 \\text{ lbs} = 225 \\text{ lbs}$.\n\nTed needs to bring 225 pounds of potato salad.\n\n#### 225"
+    },
+    {
+      "idx": 91,
+      "gold": "28",
+      "pred": "28",
+      "correct": true,
+      "in_tokens": 80,
+      "out_tokens": 257,
+      "output_tail": "mber of pets:**\n    Add the number of pets owned by Cindy, Marcia, and Jan together.\n    $$Total = Cindy + Marcia + Jan$$\n    $$Total = 4 + 6 + 18$$\n    $$Total = 10 + 18$$\n    $$Total = 28$$\n\n#### 28"
+    },
+    {
+      "idx": 92,
+      "gold": "4",
+      "pred": "4",
+      "correct": true,
+      "in_tokens": 95,
+      "out_tokens": 358,
+      "output_tail": "s).\n- Amy is 9 (2 years younger than Corey).\n- Jackson is 4 (5 years younger than Amy).\n- Amy (9) is 5 years older than Jackson (4). This matches the problem statement.\n\nThe final answer is 4.\n\n#### 4"
+    },
+    {
+      "idx": 93,
+      "gold": "36",
+      "pred": "36.36",
+      "correct": false,
+      "in_tokens": 128,
+      "out_tokens": 512,
+      "output_tail": "S_{old} + (0.10 \\times S_{old}) = 10 + 1 = 11$ meters/second.\nNew Time ($T_{new}$) = $\\frac{Distance}{S_{new}} = \\frac{400}{11} \\approx 36.36$ seconds.\n\nLet's re-read the phrasing carefully: \"improved"
+    },
+    {
+      "idx": 94,
+      "gold": "348",
+      "pred": "348",
+      "correct": true,
+      "in_tokens": 95,
+      "out_tokens": 394,
+      "output_tail": "xt{Total pets} = 60 + 120 + 168 $$\n\nFirst, add the dogs and cats (which we already calculated as 180):\n$$ 180 + 168 = 348 $$\n\n**Conclusion:**\nThere are 348 pets in total in the neighborhood.\n\n#### 348"
+    },
+    {
+      "idx": 95,
+      "gold": "40",
+      "pred": "40",
+      "correct": true,
+      "in_tokens": 86,
+      "out_tokens": 438,
+      "output_tail": "lculate the number of girls *in* the girl scout:\n$$ 120 \\times \\frac{2}{3} = 80 $$\nThen, subtract this from the total number of girls:\n$$ 120 - 80 = 40 $$\n\nBoth methods yield the same result.\n\n#### 40"
+    },
+    {
+      "idx": 96,
+      "gold": "3",
+      "pred": "3",
+      "correct": true,
+      "in_tokens": 76,
+      "out_tokens": 246,
+      "output_tail": "han James.\n$$ \\text{Difference} = \\text{Harry's sleep} - \\text{James's sleep} $$\n$$ \\text{Difference} = 9 - 6 $$\n$$ \\text{Difference} = 3 \\text{ hours} $$\n\nHarry slept 3 more hours than James.\n\n#### 3"
+    },
+    {
+      "idx": 97,
+      "gold": "12",
+      "pred": "12",
+      "correct": true,
+      "in_tokens": 98,
+      "out_tokens": 279,
+      "output_tail": ".**\nThe problem states that each 16-ounce can contains three tomatoes.\n*   Number of cans = 4\n*   Tomatoes per can = 3\n*   Total tomatoes = $4 \\times 3 = 12$ tomatoes\n\nFreda used 12 tomatoes.\n\n#### 12"
+    },
+    {
+      "idx": 98,
+      "gold": "5",
+      "pred": "15",
+      "correct": false,
+      "in_tokens": 140,
+      "out_tokens": 512,
+      "output_tail": "through the traffic jam: 30 - 5 = 25 cars drove through the jam in total.\n   - We know that 20 of these cars drove through in the remaining 15 minutes.\n   - To find how many drove through in the first"
+    },
+    {
+      "idx": 99,
+      "gold": "58",
+      "pred": "58",
+      "correct": true,
+      "in_tokens": 126,
+      "out_tokens": 301,
+      "output_tail": "er of plants given away from the total number of plants she had before giving them away.\n$$98 \\text{ plants} - 40 \\text{ plants} = 58 \\text{ plants}$$\n\nMary will remain with 58 potted plants.\n\n#### 58"
+    }
+  ]
+}
